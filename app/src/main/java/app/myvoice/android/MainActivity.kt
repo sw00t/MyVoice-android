@@ -36,7 +36,6 @@ class MainActivity : Activity() {
 
     override fun onCreate(saved: Bundle?) {
         super.onCreate(saved)
-        AudioCore.attach()
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -200,7 +199,28 @@ class MainActivity : Activity() {
         root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         root.addView(controls,LinearLayout.LayoutParams(-1,-2))
         setContentView(root)
-        if (model.exists()) initialize(null)
+    }
+
+    private var generation = 0
+    private var initializing = false
+    private var pendingCheck = false
+
+    override fun onStart() {
+        super.onStart()
+        AudioCore.attach()
+        if (!initializing && (pendingCheck || model.exists())) initialize(null)
+        pendingCheck = false
+    }
+
+    override fun onStop() {
+        generation++
+        pendingCheck = initializing
+        initializing = false
+        ready = false
+        action.isEnabled = false
+        load.isEnabled = true
+        AudioCore.detach()
+        super.onStop()
     }
 
     override fun onActivityResult(request:Int,result:Int,data:Intent?) {
@@ -215,6 +235,10 @@ class MainActivity : Activity() {
     }
 
     private fun initialize(uri: android.net.Uri?) {
+        val ticket = ++generation
+        initializing = true
+        ready = false
+        action.isEnabled = false
         load.isEnabled = false
         status.text = "Checking model and starting Nano…"
         worker.execute {
@@ -235,6 +259,8 @@ class MainActivity : Activity() {
             } catch (_: Exception) { /* No audio, paths or exceptions in logs. */ }
             val ok = AudioCore.engine != null
             runOnUiThread {
+                if (ticket != generation) return@runOnUiThread
+                initializing = false
                 ready = ok
                 status.text = message
                 load.isEnabled = !ok
@@ -328,10 +354,5 @@ class MainActivity : Activity() {
             resetControls()
         }
         super.onPause()
-    }
-
-    override fun onDestroy() {
-        AudioCore.detach()
-        super.onDestroy()
     }
 }

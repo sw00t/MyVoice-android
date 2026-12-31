@@ -5,9 +5,8 @@ fun main(args:Array<String>) {
     val raw = ByteBuffer.wrap(File(args[1]).readBytes()).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
     var result = ""
     Nano(args[0]).use { engine ->
-        val stream = Segments(8,0,45) { pcm,overlap ->
-            val text = engine.transcribe(pcm,pcm.size)
-            pcm.fill(0)
+        val stream = Segments(8,0,45) { pcm,count,overlap ->
+            val text = engine.transcribe(pcm,count)
             result += " "+novel(result,text,overlap)
         }
         val frame = ShortArray(800)

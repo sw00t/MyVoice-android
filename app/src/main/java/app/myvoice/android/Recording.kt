@@ -20,12 +20,17 @@ object AudioCore {
         }
     }
     private val main = Handler(Looper.getMainLooper())
-    private val release = Runnable {
-        worker.execute { engine?.close(); engine = null }
+    private val lifetime = IdleRelease(
+        { task, delay -> main.postDelayed(task, delay) },
+        { main.removeCallbacks(it) },
+        { worker.execute(it) }
+    ) {
+        val old = engine
+        engine = null
+        old?.close()
     }
-    private var clients = 0
-    fun attach() { clients++; main.removeCallbacks(release) }
-    fun detach() { if (--clients == 0) main.postDelayed(release,60000) }
+    fun attach() = lifetime.attach()
+    fun detach() = lifetime.detach()
 }
 
 class Recording(
@@ -49,19 +54,22 @@ class Recording(
             var ticks = offset
             var auto = false
             val frame = ShortArray(Segments.FRAME)
-            val stream = Segments(seconds,timeout,level) { pcm,overlap ->
+            val buffers = ClipBuffers()
+            val stream = Segments(seconds,timeout,level) { source,count,overlap ->
                 if (!slots.tryAcquire()) {
-                    pcm.fill(0)
                     problem.set("Processing fell behind. Last clip lost.")
-                } else worker.execute {
-                    try {
-                        if (!cancelled) {
-                            val words = AudioCore.engine!!.transcribe(pcm,pcm.size)
-                            post { onWords(words,overlap) }
-                        }
-                    } catch (_:Exception) {
-                        problem.set("Clip failed. Transcript incomplete.")
-                    } finally { pcm.fill(0); slots.release() }
+                } else {
+                    val pcm = buffers.copy(source, count)
+                    worker.execute {
+                        try {
+                            if (!cancelled) {
+                                val words = AudioCore.engine!!.transcribe(pcm,count)
+                                post { onWords(words,overlap) }
+                            }
+                        } catch (_:Exception) {
+                            problem.set("Clip failed. Transcript incomplete.")
+                        } finally { buffers.recycle(pcm); slots.release() }
+                    }
                 }
             }
             try {

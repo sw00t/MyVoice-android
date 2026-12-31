@@ -24,8 +24,21 @@ shasum -a 256 -c "$root/dependencies.sha256"
 unzip -oq ort.aar classes.jar 'jni/arm64-v8a/*.so'
 mkdir -p lib/arm64-v8a dex
 cp jni/arm64-v8a/*.so lib/arm64-v8a/
-aapt2 compile --dir "$root/app/src/main/res" -o resources.zip
-aapt2 link resources.zip -I android-35/android.jar --manifest "$root/app/src/main/AndroidManifest.xml" -A "$root/notices" --output-text-symbols app-symbols.txt -o base.apk
+src="$root/app/src/main"
+name=MyVoice
+if [[ "${PREVIEW:-0}" == 1 ]]; then
+  name=MyVoice-Preview
+  mkdir -p preview
+  cp -R "$src/res" preview/
+  sed -e 's/package="app.myvoice.android"/package="app.myvoice.android.preview"/' \
+      -e 's/android:name="\./android:name="app.myvoice.android./g' \
+      -e 's/android:label="MyVoice"/android:label="MyVoice Preview"/' \
+      "$src/AndroidManifest.xml" > preview/AndroidManifest.xml
+  sed 's/>MyVoice</>MyVoice Preview</' "$src/res/values/strings.xml" > preview/res/values/strings.xml
+  src=preview
+fi
+aapt2 compile --dir "$src/res" -o resources.zip
+aapt2 link resources.zip -I android-35/android.jar --manifest "$src/AndroidManifest.xml" -A "$root/notices" --output-text-symbols app-symbols.txt -o base.apk
 # Use the linked drawable ID, including on rebuilds with different resource ordering.
 pause_id=$(awk '$2=="drawable" && $3=="recording_pause" { print $4 }' app-symbols.txt)
 test -n "$pause_id"
@@ -39,7 +52,7 @@ if [[ ! -f dev.p12 ]]; then
   openssl rand -hex 18 >keypass
   keytool -genkeypair -keystore dev.p12 -storepass:file keypass -alias test -keyalg RSA -validity 3650 -dname 'CN=MyVoice Prototype'
 fi
-apk="$root/MyVoice-0.3-alpha5.apk"
+apk="$root/$name-0.4-alpha1.apk"
 apksigner sign --ks dev.p12 --ks-pass file:keypass --out "$apk" aligned.apk
 apksigner verify --verbose "$apk"
 zipalign -c -P 16 4 "$apk"

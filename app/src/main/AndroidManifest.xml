@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.myvoice.android" android:versionCode="8" android:versionName="0.3.0-alpha5">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.myvoice.android" android:versionCode="9" android:versionName="0.4.0-alpha1">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="MyVoice" android:allowBackup="false" android:extractNativeLibs="false"

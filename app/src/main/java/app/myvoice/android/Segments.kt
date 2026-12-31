@@ -1,8 +1,23 @@
 package app.myvoice.android
 
-// Single producer. Ownership of each emitted copy passes to the consumer.
+// Keep just one wiped spare per recording. Queued clips stay exclusively owned.
+internal class ClipBuffers {
+    private val spare = java.util.concurrent.atomic.AtomicReference<ShortArray?>()
+    fun copy(source: ShortArray, count: Int): ShortArray {
+        val cached = spare.getAndSet(null)
+        val target = if (cached != null && cached.size >= count) cached else ShortArray(count)
+        source.copyInto(target, endIndex = count)
+        return target
+    }
+    fun recycle(buffer: ShortArray) {
+        buffer.fill(0)
+        spare.compareAndSet(null, buffer)
+    }
+}
+
+// The prefix [0, count) is borrowed only for the duration of the callback.
 class Segments(seconds:Int, private val timeout:Int, private val level:Int,
-               private val emit:(ShortArray, Boolean)->Unit) {
+               private val emit:(ShortArray, Int, Boolean)->Unit) {
     companion object { const val FRAME = 800 } // 50 ms
     private val data = ShortArray(seconds * 16000)
     private var used = 0
@@ -35,7 +50,7 @@ class Segments(seconds:Int, private val timeout:Int, private val level:Int,
         return timeout > 0 && quiet >= timeout*20L
     }
     private fun flush(carry:Boolean) {
-        if (fresh) emit(data.copyOf(used),overlap)
+        if (fresh) emit(data,used,overlap)
         if (carry) data.copyInto(data,0,used-30*FRAME,used)
         used = if (carry) 30*FRAME else 0
         data.fill(0,used)
