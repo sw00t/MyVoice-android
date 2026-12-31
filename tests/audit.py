@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess, zipfile, re
 root=Path(__file__).resolve().parents[1]
-apk=root/'MyVoice-0.3-alpha4.apk'
+apk=root/'MyVoice-0.3-alpha5.apk'
 subprocess.run(['apksigner','verify',str(apk)],check=True)
 perms=subprocess.check_output(['aapt','dump','permissions',str(apk)],text=True)
 assert [x for x in perms.splitlines() if 'permission' in x]==["uses-permission: name='android.permission.RECORD_AUDIO'"]
@@ -21,3 +21,9 @@ source='\n'.join(p.read_text() for p in (root/'app').rglob('*.kt'))
 assert source.count('.commitText(')==1
 assert not re.search(r'getTextBeforeCursor|getTextAfterCursor|getSelectedText|getSurroundingText|getExtractedText|performEditorAction|sendKeyEvent|setComposingText',source)
 print('PASS keyboard registration, single commit site, editor access checks')
+pause=subprocess.check_output(['aapt','dump','xmltree',str(apk),'res/drawable/recording_pause.xml'],text=True)
+assert '0xfff57410' in pause and '0xffffffff' in pause
+assert 'M31,7 H35 V22 H31 Z M39,7 H43 V22 H39 Z' in pause
+assert 'setImageResource(PAUSE_ART)' in source
+assert 'pauseKey.visibility = if (ui.recording) View.VISIBLE else View.GONE' in source
+print('PASS packaged orange vector, two white bars and recording-state binding')

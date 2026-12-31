@@ -24,10 +24,14 @@ shasum -a 256 -c "$root/dependencies.sha256"
 unzip -oq ort.aar classes.jar 'jni/arm64-v8a/*.so'
 mkdir -p lib/arm64-v8a dex
 cp jni/arm64-v8a/*.so lib/arm64-v8a/
-bash "$root/compile.sh" "$root/app/src/main/java" -d app.jar
-java -cp r8.jar com.android.tools.r8.D8 --min-api 30 --lib android-35/android.jar --output dex app.jar classes.jar kotlin-stdlib.jar ann.jar
 aapt2 compile --dir "$root/app/src/main/res" -o resources.zip
-aapt2 link resources.zip -I android-35/android.jar --manifest "$root/app/src/main/AndroidManifest.xml" -A "$root/notices" -o base.apk
+aapt2 link resources.zip -I android-35/android.jar --manifest "$root/app/src/main/AndroidManifest.xml" -A "$root/notices" --output-text-symbols app-symbols.txt -o base.apk
+# Use the linked drawable ID, including on rebuilds with different resource ordering.
+pause_id=$(awk '$2=="drawable" && $3=="recording_pause" { print $4 }' app-symbols.txt)
+test -n "$pause_id"
+printf 'package app.myvoice.android\ninternal const val PAUSE_ART = %s\n' "$pause_id" > LinkedIcon.kt
+bash "$root/compile.sh" "$root/app/src/main/java" LinkedIcon.kt -d app.jar
+java -cp r8.jar com.android.tools.r8.D8 --min-api 30 --lib android-35/android.jar --output dex app.jar classes.jar kotlin-stdlib.jar ann.jar
 zip -q -0 base.apk lib/arm64-v8a/*.so
 zip -qj base.apk dex/classes.dex
 zipalign -f -P 16 4 base.apk aligned.apk
@@ -35,7 +39,7 @@ if [[ ! -f dev.p12 ]]; then
   openssl rand -hex 18 >keypass
   keytool -genkeypair -keystore dev.p12 -storepass:file keypass -alias test -keyalg RSA -validity 3650 -dname 'CN=MyVoice Prototype'
 fi
-apk="$root/MyVoice-0.3-alpha4.apk"
+apk="$root/MyVoice-0.3-alpha5.apk"
 apksigner sign --ks dev.p12 --ks-pass file:keypass --out "$apk" aligned.apk
 apksigner verify --verbose "$apk"
 zipalign -c -P 16 4 "$apk"

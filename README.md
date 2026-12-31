@@ -1,9 +1,9 @@
-# MyVoice 0.3 alpha 4
+# MyVoice 0.3 alpha 5
 Offline Android inference trial for ARM64 devices. This is a foreground recorder with no fixed session timer. It includes a separate voice keyboard that can coexist with your regular keyboard. Use non-sensitive test speech until the device and dependency reviews are complete.
 
 ## Upgrade and use
 
-Install over the supplied 0.3 alpha 3 APK. The package and signer match. Leave your model in place. A self-signed build requires its own matching key. Keep the screen open and in portrait. Backgrounding, locking or rotating can discard all text. During active recording the app keeps the screen awake. Pause releases the microphone and allows the screen to sleep. Resume before locking. Finish or Stop drains queued audio. Starting another session clears the old text. Keyboard auto-insert is enabled by default. The standalone recorder never inserts text.
+Install over the supplied 0.3 alpha 4 APK. The package and signer match. Leave your model in place. A self-signed build requires its own matching key. Keep the screen open and in portrait. Backgrounding, locking or rotating can discard all text. During active recording the app keeps the screen awake. Pause releases the microphone and allows the screen to sleep. Resume before locking. Finish or Stop drains queued audio. Starting another session clears the old text. Keyboard auto-insert is enabled by default. The standalone recorder never inserts text.
 
 - Clip limit selects the maximum audio window, independent of session length. Choose 8, 12 (default) or 20 seconds. Results appear after a break in speech or a window fills and inference finishes.
 - Auto-stop defaults to Off. Other options end recording after 5, 15, 30, 60 or 300 seconds of quiet. Silence can still trigger transcription while listening continues.
@@ -43,7 +43,7 @@ The build uses Kotlin 2.1.20, D8 8.8.34 and direct SDK tools. First build retrie
 
 ## Checksums
 
-    3f232406229cbcb28387fe6200d4c72633efe8722b625532185310a8f0948a16  MyVoice-0.3-alpha4.apk
+    2a02d471896fd3ced8dc93d375183c0b383057bdef29dc14f634f22330db38ad  MyVoice-0.3-alpha5.apk
     74a9968c0c22901cf722f6ed9db641baa3e9023f4b00e04a88fee9fb99823524  cohere-transcribe-2-nano.int8.onnx
 
 Use shasum -a 256 on the Mac. A self-built APK signed with another key will differ.

@@ -21,7 +21,7 @@ class VoiceKeyboard : InputMethodService() {
     private lateinit var preview: TextView
     private lateinit var scroll: ScrollView
     private lateinit var record: Button
-    private lateinit var recordFace: android.graphics.drawable.GradientDrawable
+    private lateinit var pauseKey: ImageButton
     private val countdown = InsertCountdown()
     private val clock = object : Runnable {
         override fun run() {
@@ -88,23 +88,7 @@ class VoiceKeyboard : InputMethodService() {
             panel.addView(this,LinearLayout.LayoutParams(-1,-2))
         }
         fun key(parent:LinearLayout,title:String, heightDp:Int, widthDp:Int, fill:Int, ink:Int,
-                click:()->Unit) = object : Button(this@VoiceKeyboard) {
-                private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.WHITE
-                }
-                override fun onDraw(canvas:android.graphics.Canvas) {
-                    super.onDraw(canvas)
-                    if (this === record && session != null) {
-                        val x = this.width/2f
-                        val y = this.height/2f
-                        val u = resources.displayMetrics.density
-                        for (dx in listOf(-4f,4f)) {
-                            val cx = x+dx*u
-                            canvas.drawRoundRect(cx-2*u,y-7*u,cx+2*u,y+7*u,u,u,paint)
-                        }
-                    }
-                }
-            }.apply {
+                click:()->Unit) = Button(this).apply {
             val center = widthDp == 74
             val target = maxOf(49,heightDp)
             val pad = (dp(target)-dp(heightDp))/2
@@ -113,7 +97,6 @@ class VoiceKeyboard : InputMethodService() {
                 cornerRadius = if (center) dp(8).toFloat() else dp(heightDp)/2f
                 setColor(fill)
             }
-            if (center) recordFace = face
             val ripple = android.graphics.drawable.RippleDrawable(
                 ColorStateList.valueOf(0x36FFFFFF),face,null)
             stateListAnimator = null
@@ -191,7 +174,21 @@ class VoiceKeyboard : InputMethodService() {
             render("Ready")
         }
         record = key(bar,"Record",29,74,Color.rgb(211,36,57),Color.WHITE) {
-            if (session != null) end() else start()
+            if (session == null) start()
+        }
+        // Independent native image key. The orange face and bars are a single vector.
+        pauseKey = ImageButton(this).apply {
+            background = null
+            imageTintList = null
+            setPadding(0,0,0,0)
+            scaleType = ImageView.ScaleType.CENTER
+            setImageResource(PAUSE_ART)
+            contentDescription = "Pause recording"
+            visibility = View.GONE
+            setOnClickListener { if (session != null && !busy) end() }
+            bar.addView(this,LinearLayout.LayoutParams(dp(74),dp(49)).apply {
+                setMargins(dp(16),0,dp(16),0)
+            })
         }
         insert = key(bar,"Insert",25,0,mint,Color.BLACK) {
             if (countdown.active) holdDraft() else commit()
@@ -222,11 +219,12 @@ class VoiceKeyboard : InputMethodService() {
         status.text = message
         val ui = VoiceControls(session != null,busy,ready,paused,preview.length()>0)
         panel.keepScreenOn = ui.recording
-        record.text = if (ui.recording) "" else ui.centerLabel
-        recordFace.setColor(if (ui.recording) Color.rgb(232,112,21) else Color.rgb(211,36,57))
-        record.invalidate()
-        record.contentDescription = if (paused) "Resume recording" else ui.centerLabel
-        record.isEnabled = ui.canRecord
+        record.visibility = if (ui.recording) View.GONE else View.VISIBLE
+        pauseKey.visibility = if (ui.recording) View.VISIBLE else View.GONE
+        record.contentDescription = if (paused) "Resume recording" else "Record"
+        record.isEnabled = !ui.recording && ui.canRecord
+        pauseKey.isEnabled = ui.recording && ui.canRecord
+        pauseKey.alpha = if (busy) 0.48f else 1f
         clear.isEnabled = ui.canClear
         insert.isEnabled = ui.canInsert
         switcher.isEnabled = ui.canSwitch
