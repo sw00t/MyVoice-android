@@ -34,7 +34,7 @@ object AudioCore {
 }
 
 class Recording(
-    private val onWords:(String,Boolean)->Unit,
+    private val onWords:(String,Boolean,Long)->Unit,
     private val onTick:(Long,Int)->Unit,
     private val onDrain:()->Unit,
     private val onDone:(Long,Boolean,String?)->Unit
@@ -55,7 +55,7 @@ class Recording(
             var auto = false
             val frame = ShortArray(Segments.FRAME)
             val buffers = ClipBuffers()
-            val stream = Segments(seconds,timeout,level) { source,count,overlap ->
+            val stream = Segments(seconds,timeout,level) { source,count,overlap,gap ->
                 if (!slots.tryAcquire()) {
                     problem.set("Processing fell behind. Last clip lost.")
                 } else {
@@ -64,7 +64,7 @@ class Recording(
                         try {
                             if (!cancelled) {
                                 val words = AudioCore.engine!!.transcribe(pcm,count)
-                                post { onWords(words,overlap) }
+                                post { onWords(words,overlap,gap) }
                             }
                         } catch (_:Exception) {
                             problem.set("Clip failed. Transcript incomplete.")

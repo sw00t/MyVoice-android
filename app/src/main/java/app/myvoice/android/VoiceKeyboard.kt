@@ -353,12 +353,12 @@ class VoiceKeyboard : InputMethodService() {
             values[prefs.getInt("option_$i",fallback).coerceIn(0,values.lastIndex)]
         paused = false
         pausing = false
-        val run = Recording({ words,overlap ->
+        val formatter = Paragraphs(setting(3,0,Paragraphs.choices))
+        val run = Recording({ words,overlap,gap ->
             if (valid(t)) {
-                val part = novel(preview.text.takeLast(300).toString(),words,overlap)
+                val part = formatter.append(preview.text.takeLast(300).toString(),words,overlap,gap)
                 if (part.isNotBlank()) {
                     guide.visibility = View.GONE
-                    if (preview.length()>0) preview.append(" ")
                     preview.append(part)
                     scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
                 }

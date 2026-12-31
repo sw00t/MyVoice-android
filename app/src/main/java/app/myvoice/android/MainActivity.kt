@@ -25,6 +25,7 @@ class MainActivity : Activity() {
     private lateinit var options: LinearLayout
     private lateinit var scroll: ScrollView
     private lateinit var duration: Spinner
+    private lateinit var paragraphs: Spinner
     private lateinit var silence: Spinner
     private lateinit var sensitivity: Spinner
     private var elapsed = 0L
@@ -87,11 +88,13 @@ class MainActivity : Activity() {
         }
         label("Keep this screen open. Leaving clears your text.",15f,Color.LTGRAY)
         status = label("Import the Nano INT8 .onnx file to begin.",16f,mint)
-        options = LinearLayout(this)
+        options = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val choices = LinearLayout(this)
+        options.addView(choices,LinearLayout.LayoutParams(-1,-2))
         root.addView(options,LinearLayout.LayoutParams(-1,-2))
         fun choice(title:String, values:List<String>, selected:Int): Spinner {
             val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            options.addView(column,LinearLayout.LayoutParams(0,-2,1f))
+            choices.addView(column,LinearLayout.LayoutParams(0,-2,1f))
             column.addView(TextView(this).apply { text = title; setTextColor(Color.LTGRAY); textSize = 13f })
             return Spinner(this).apply {
                 adapter = ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,values)
@@ -102,6 +105,20 @@ class MainActivity : Activity() {
         duration = choice("Clip limit",listOf("8 s","12 s","20 s"),1)
         silence = choice("Auto-stop",listOf("Off","5 s","15 s","30 s","60 s","5 min"),0)
         sensitivity = choice("Sensitivity",listOf("High","Normal","Low"),1)
+        val paragraphRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        paragraphRow.addView(TextView(this).apply {
+            text = "New paragraph after silence"
+            textSize = 14f
+            setTextColor(Color.LTGRAY)
+        }, LinearLayout.LayoutParams(0,-2,1f))
+        paragraphs = Spinner(this).apply {
+            contentDescription = "New paragraph after silence"
+            adapter = ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,
+                Paragraphs.choices.map { if (it == 0) "Off" else "$it s" })
+            paragraphRow.addView(this,LinearLayout.LayoutParams(
+                (96 * resources.displayMetrics.density).toInt(),(48 * resources.displayMetrics.density).toInt()))
+        }
+        options.addView(paragraphRow,LinearLayout.LayoutParams(-1,-2))
         load = button("Import local model") {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 type = "*/*"
@@ -120,7 +137,7 @@ class MainActivity : Activity() {
                 prefs.edit().putBoolean("auto_insert",enabled).apply()
             }
         },LinearLayout.LayoutParams(-1,-2))
-        listOf(duration,silence,sensitivity).forEachIndexed { i, spinner ->
+        listOf(duration,silence,sensitivity,paragraphs).forEachIndexed { i, spinner ->
             val key = "option_$i"
             spinner.setSelection(prefs.getInt(key,spinner.selectedItemPosition).coerceIn(0,spinner.count-1))
             spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -303,12 +320,12 @@ class MainActivity : Activity() {
         action.text = "Stop"
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         status.text = "Listening…"
-        session = Recording({ words,overlap ->
-            val more = novel(tail,words,overlap)
+        val formatter = Paragraphs(Paragraphs.choices[paragraphs.selectedItemPosition])
+        session = Recording({ words,overlap,gap ->
+            val more = formatter.append(tail,words,overlap,gap)
             if (more.isNotBlank()) {
-                if (output.length() > 0) output.append(" ")
                 output.append(more)
-                tail = (tail+" "+more).takeLast(300)
+                tail = (tail+more).takeLast(300)
                 scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
             }
         }, { sec,pending ->

@@ -17,11 +17,12 @@ internal class ClipBuffers {
 
 // The prefix [0, count) is borrowed only for the duration of the callback.
 class Segments(seconds:Int, private val timeout:Int, private val level:Int,
-               private val emit:(ShortArray, Int, Boolean)->Unit) {
+               private val emit:(ShortArray, Int, Boolean, Long)->Unit) {
     companion object { const val FRAME = 800 } // 50 ms
     private val data = ShortArray(seconds * 16000)
     private var used = 0
     private var quiet = 0L
+    private var leadingQuiet = 0L
     private var fresh = false
     private var overlap = false
     fun accept(frame:ShortArray):Boolean {
@@ -29,6 +30,7 @@ class Segments(seconds:Int, private val timeout:Int, private val level:Int,
         var energy = 0L
         for (v in frame) energy += v*v
         if (energy >= level.toLong()*level*FRAME) {
+            if (!fresh) leadingQuiet = quiet
             quiet = 0
             fresh = true
         } else quiet++
@@ -50,7 +52,7 @@ class Segments(seconds:Int, private val timeout:Int, private val level:Int,
         return timeout > 0 && quiet >= timeout*20L
     }
     private fun flush(carry:Boolean) {
-        if (fresh) emit(data,used,overlap)
+        if (fresh) emit(data,used,overlap,leadingQuiet)
         if (carry) data.copyInto(data,0,used-30*FRAME,used)
         used = if (carry) 30*FRAME else 0
         data.fill(0,used)
@@ -72,4 +74,22 @@ fun novel(previous:String, next:String, overlap:Boolean):String {
             return if (b.size == n) "" else next.substring(b[n].range.first)
     }
     return next.trim()
+}
+
+// Silence is measured in captured 50 ms frames, never in inference or UI time.
+internal class Paragraphs(private val seconds:Int) {
+    companion object { val choices = listOf(0,2,3,5) }
+    private var pending = false
+    fun append(previous:String, words:String, overlap:Boolean, gap:Long):String {
+        if (seconds > 0 && gap >= seconds * 20L) pending = true
+        val more = novel(previous, words, overlap)
+        if (more.isBlank()) return ""
+        val separator = when {
+            previous.isEmpty() -> ""
+            pending -> "\n\n"
+            else -> " "
+        }
+        pending = false
+        return separator + more
+    }
 }

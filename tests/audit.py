@@ -4,7 +4,7 @@ import subprocess, zipfile, re
 root=Path(__file__).resolve().parents[1]
 import os
 preview=os.getenv("PREVIEW")=="1"
-apk=root/("MyVoice-Preview-0.4-alpha2.apk" if preview else "MyVoice-0.4-alpha2.apk")
+apk=root/("MyVoice-Preview-0.5-alpha1.apk" if preview else "MyVoice-0.5-alpha1.apk")
 subprocess.run(['apksigner','verify',str(apk)],check=True)
 perms=subprocess.check_output(['aapt','dump','permissions',str(apk)],text=True)
 assert [x for x in perms.splitlines() if 'permission' in x]==["uses-permission: name='android.permission.RECORD_AUDIO'"]
