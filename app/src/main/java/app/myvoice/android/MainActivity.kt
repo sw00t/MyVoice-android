@@ -59,19 +59,33 @@ class MainActivity : Activity() {
             isSaveEnabled = false
             root.addView(this)
         }
-        fun button(title:String, click:()->Unit) = Button(this).apply {
+        fun button(title:String, parent:LinearLayout = root, click:()->Unit) = Button(this).apply {
             text = title
             isAllCaps = false
             textSize = 17f
             setOnClickListener { click() }
-            root.addView(this,LinearLayout.LayoutParams(-1,-2))
+            minWidth = 0
+            minHeight = (52 * resources.displayMetrics.density).toInt()
+            if (parent === root) parent.addView(this,LinearLayout.LayoutParams(-1,-2))
+            else {
+                setPadding(gap/4,0,gap/4,0)
+                parent.addView(this,LinearLayout.LayoutParams(0,-2,1f))
+            }
         }
-        label("MYVOICE     /     0.3 α1     •     OFFLINE",13f,mint)
-        val setup = button("Enable voice keyboard  ›") {
+        label("MYVOICE     /     0.3 α2     •     OFFLINE",13f,mint)
+        val shortcuts = LinearLayout(this)
+        root.addView(shortcuts,LinearLayout.LayoutParams(-1,-2))
+        val setup = button("Enable MyVoice",shortcuts) {
             startActivity(Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS))
         }
-        setup.setTextColor(mint)
-        setup.background = null
+        val picker = button("Choose keyboard",shortcuts) {
+            getSystemService(android.view.inputmethod.InputMethodManager::class.java).showInputMethodPicker()
+        }
+        for (link in listOf(setup,picker)) {
+            link.setTextColor(mint)
+            link.textSize = 15f
+            link.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(23,32,31))
+        }
         label("Keep this screen open. Leaving clears your text.",15f,Color.LTGRAY)
         status = label("Import the Nano INT8 .onnx file to begin.",16f,mint)
         options = LinearLayout(this)
@@ -107,7 +121,17 @@ class MainActivity : Activity() {
                 override fun onNothingSelected(parent:AdapterView<*>) {}
             }
         }
-        action = button("Record") {
+        val controls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        clear = button("Clear transcript",controls) { output.text = ""; tail = "" }
+        clear.textSize = 16f
+        pause = button("Pause",controls) {
+            if (paused) capture() else if (recording) end(true)
+        }
+        pause.visibility = View.GONE
+        action = button("Record",controls) {
             if (recording) {
                 end(false)
             } else if (paused) {
@@ -120,13 +144,8 @@ class MainActivity : Activity() {
         action.backgroundTintList = android.content.res.ColorStateList.valueOf(mint)
         action.setTextColor(Color.BLACK)
         action.isEnabled = false
-        pause = button("Pause") {
-            if (paused) capture() else if (recording) end(true)
-        }
-        pause.visibility = View.GONE
-        clear = button("Clear transcript") { output.text = ""; tail = "" }
         val display = getSharedPreferences("display", MODE_PRIVATE)
-        val initialSize = display.getInt("transcript_sp",12).coerceIn(9,24)
+        val initialSize = TextScale.clamp(display.getInt("transcript_sp",TextScale.DEFAULT))
         output = TextView(this).apply {
             textSize = initialSize.toFloat()
             setTextColor(Color.WHITE)
@@ -145,8 +164,8 @@ class MainActivity : Activity() {
             minWidth = (88 * resources.displayMetrics.density).toInt()
         }
         val slider = SeekBar(this).apply {
-            min = 9
-            max = 24
+            min = TextScale.MIN
+            max = TextScale.MAX
             progress = initialSize
             isSaveEnabled = false
             contentDescription = "Transcript text size in scaled pixels"
@@ -169,6 +188,7 @@ class MainActivity : Activity() {
         sizeRow.addView(slider,LinearLayout.LayoutParams(0,-2,1f))
         root.addView(sizeRow,LinearLayout.LayoutParams(-1,-2))
         root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        root.addView(controls,LinearLayout.LayoutParams(-1,-2))
         setContentView(root)
         if (model.exists()) initialize(null)
     }

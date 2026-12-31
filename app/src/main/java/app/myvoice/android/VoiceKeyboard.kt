@@ -135,7 +135,7 @@ class VoiceKeyboard : InputMethodService() {
         super.onStartInputView(info,restarting)
         discard()
         if (!::panel.isInitialized) return
-        preview.textSize = prefs.getInt("transcript_sp",12).coerceIn(9,24).toFloat()
+        preview.textSize = TextScale.clamp(prefs.getInt("transcript_sp",TextScale.DEFAULT)).toFloat()
         val t = gate.begin(currentInputConnection,info?.inputType ?: 0)
         ticket = t
         if (!valid(t)) { render("Unavailable in this field"); return }
