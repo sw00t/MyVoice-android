@@ -7,11 +7,8 @@ export PATH="${BUILD_TOOLS:-$sdk/build-tools/35.0.0}:$PATH"
 platform="$sdk/platforms/android-35"
 mkdir -p "$root/.build"
 cd "$root/.build"
-if [[ "${PREVIEW:-0}" == 1 ]]; then
+if [[ "${UNSIGNED:-0}" != 1 ]]; then
   bash "$root/check-signing.sh"
-elif [[ -e dev.p12 || -e keypass ]] && [[ ! -s dev.p12 || ! -s keypass ]]; then
-  echo 'Incomplete signing files. Refusing to replace either file.' >&2
-  exit 1
 fi
 ln -sfn "$platform" android-35
 fetch(){
@@ -31,18 +28,6 @@ unzip -oq ort.aar classes.jar 'jni/arm64-v8a/*.so'
 mkdir -p lib/arm64-v8a dex
 cp jni/arm64-v8a/*.so lib/arm64-v8a/
 src="$root/app/src/main"
-name=MyVoice
-if [[ "${PREVIEW:-0}" == 1 ]]; then
-  name=MyVoice-Preview
-  mkdir -p preview
-  cp -R "$src/res" preview/
-  sed -e 's/package="app.myvoice.android"/package="app.myvoice.android.preview"/' \
-      -e 's/android:name="\./android:name="app.myvoice.android./g' \
-      -e 's/android:label="MyVoice"/android:label="MyVoice Preview"/' \
-      "$src/AndroidManifest.xml" > preview/AndroidManifest.xml
-  sed 's/>MyVoice</>MyVoice Preview</' "$src/res/values/strings.xml" > preview/res/values/strings.xml
-  src=preview
-fi
 aapt2 compile --dir "$src/res" -o resources.zip
 aapt2 link resources.zip -I android-35/android.jar --manifest "$src/AndroidManifest.xml" -A "$root/notices" --output-text-symbols app-symbols.txt -o base.apk
 # Use the linked drawable ID, including on rebuilds with different resource ordering.
@@ -53,18 +38,18 @@ keyboard_id=$(awk '$2=="drawable" && $3=="previous_keyboard" { print $4 }' app-s
 test -n "$keyboard_id"
 printf 'internal const val KEYBOARD_ART = %s\n' "$keyboard_id" >> LinkedIcon.kt
 version=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$src/AndroidManifest.xml")
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha[0-9]+$ ]]
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta[0-9]+$ ]]
 printf 'internal const val BUILD_LABEL = "%s"\n' "$version" >> LinkedIcon.kt
 bash "$root/compile.sh" "$root/app/src/main/java" LinkedIcon.kt -d app.jar
 java -cp r8.jar com.android.tools.r8.D8 --min-api 30 --lib android-35/android.jar --output dex app.jar classes.jar kotlin-stdlib.jar ann.jar
 zip -q -0 base.apk lib/arm64-v8a/*.so
 zip -qj base.apk dex/classes.dex
 zipalign -f -P 16 4 base.apk aligned.apk
-if [[ "${PREVIEW:-0}" != 1 && ! -f dev.p12 ]]; then
-  openssl rand -hex 18 >keypass
-  keytool -genkeypair -keystore dev.p12 -storepass:file keypass -alias test -keyalg RSA -validity 3650 -dname 'CN=MyVoice Prototype'
+if [[ "${UNSIGNED:-0}" == 1 ]]; then
+  cp aligned.apk "$root/MyVoice-0.6-beta1-unsigned.apk"
+  exit 0
 fi
-apk="$root/$name-0.5-alpha3.apk"
+apk="$root/MyVoice-0.6-beta1.apk"
 apksigner sign --ks dev.p12 --ks-pass file:keypass --out "$apk" aligned.apk
 apksigner verify --verbose "$apk"
 zipalign -c -P 16 4 "$apk"

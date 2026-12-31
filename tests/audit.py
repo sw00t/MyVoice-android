@@ -3,9 +3,9 @@ from pathlib import Path
 import subprocess, zipfile, re
 root=Path(__file__).resolve().parents[1]
 import os
-preview=os.getenv("PREVIEW")=="1"
-apk=root/("MyVoice-Preview-0.5-alpha3.apk" if preview else "MyVoice-0.5-alpha3.apk")
-subprocess.run(['apksigner','verify',str(apk)],check=True)
+unsigned=os.getenv("UNSIGNED")=="1"
+apk=root/("MyVoice-0.6-beta1-unsigned.apk" if unsigned else "MyVoice-0.6-beta1.apk")
+if not unsigned: subprocess.run(['apksigner','verify',str(apk)],check=True)
 perms=subprocess.check_output(['aapt','dump','permissions',str(apk)],text=True)
 assert [x for x in perms.splitlines() if 'permission' in x]==["uses-permission: name='android.permission.RECORD_AUDIO'"]
 with zipfile.ZipFile(apk) as z:
@@ -14,7 +14,7 @@ with zipfile.ZipFile(apk) as z:
     assert not any(p.endswith(('.onnx','.wav','.pcm','.p12')) for p in z.namelist())
 for f in (root/'app').rglob('*.kt'):
     assert not re.search(r'android.util.Log|ClipboardManager|Settings.Secure|Build.SERIAL|java.net\.|AdvertisingId|MediaStore|WebView|Firebase|TelephonyManager',f.read_text()),f
-print('PASS signature, permission allowlist, native library names, basic source checks')
+print('PASS permission allowlist, native library names, basic source checks')
 manifest=subprocess.check_output(['aapt','dump','xmltree',str(apk),'AndroidManifest.xml'],text=True)
 assert 'android.permission.BIND_INPUT_METHOD' in manifest and 'android.view.InputMethod' in manifest
 method=subprocess.check_output(['aapt','dump','xmltree',str(apk),'res/xml/method.xml'],text=True)
@@ -34,9 +34,15 @@ assert '0xff71e9c6' in switch_art and '0xffe3ecea' in switch_art
 assert 'setImageResource(KEYBOARD_ART)' in source and 'switchToPreviousInputMethod()' in source
 assert 'setOnLongClickListener { picker(); true }' in source and 'switcher.isEnabled = ui.canSwitch' in source
 print('PASS packaged keyboard and return arrow, switch handlers and enabled-state guard')
-if preview:
+badging=subprocess.check_output(['aapt','dump','badging',str(apk)],text=True)
+assert "name='app.myvoice.android.preview' versionCode='14' versionName='0.6.0-beta1'" in badging
+assert "application: label='MyVoice'" in badging and 'MyVoice Preview' not in badging
+assert "launchable-activity: name='app.myvoice.android.MainActivity'" in badging
+assert 'app.myvoice.android.VoiceKeyboard' in manifest
+print('PASS upgrade package, version, components and branding')
+if not unsigned:
     cert=subprocess.check_output(['apksigner','verify','--print-certs',str(apk)],text=True)
     assert 'Signer #1 certificate SHA-256 digest: 863baa869f9afd606762c44f02847ad56ea58af750bdb71407c886406f1a80b8' in cert
     assert 'app.myvoice.android.preview' in manifest
     assert 'TYPE_TEXT_VARIATION_PASSWORD' in source and 'IME_FLAG_NO_PERSONALIZED_LEARNING' in source
-    print('PASS Preview signer, package and local test field declarations')
+    print('PASS MyVoice signer, package and local test field declarations')

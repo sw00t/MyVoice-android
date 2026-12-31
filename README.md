@@ -2,6 +2,8 @@
 
 Offline dictation for Android. Record a long note or switch to the voice keyboard to dictate into a text field.
 
+**0.6 Beta 1** · [Build and upgrade notes](BETA-0.6.md)
+
 **Core components** · [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) · [INT8 ONNX model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8) · ONNX Runtime 1.22.0 · Kotlin 2.1.20 · Android AudioRecord and InputMethodService
 
 <table>
@@ -14,7 +16,7 @@ Offline dictation for Android. Record a long note or switch to the voice keyboar
 
 ## Get started
 
-1. On an ARM64 device running Android 11 or later, [download the APK archive](releases/README.md), extract it and install **MyVoice-0.3-alpha5.apk**. Download the [Nano model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8/resolve/main/cohere-transcribe-2-nano.int8.onnx). Allow 1.3 GB of free space for setup.
+1. On an ARM64 device running Android 11 or later, install the signed **MyVoice-0.6-beta1.apk** from the [local signing process](BETA-0.6.md). Download the [Nano model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8/resolve/main/cohere-transcribe-2-nano.int8.onnx). Allow 1.3 GB of free space for setup.
 2. Open MyVoice, tap **Import local model**, select the ONNX file and grant microphone access when prompted. Tap **Record** to begin. Keep the recorder open to retain your text.
 3. For dictation in other apps, tap **Enable MyVoice**, then **Choose keyboard**. Tap the orange pause key to finish. **Insert** counts down for three seconds. Tap it to cancel, or disable auto-insert in MyVoice.
 
@@ -54,7 +56,7 @@ The accuracy sample covers 73 LibriSpeech speakers, one clip per speaker. Nano m
 ### Data handling
 
 - **Microphone.** The [manifest](app/src/main/AndroidManifest.xml) requests only `RECORD_AUDIO`. Android restricts keyboard binding through `BIND_INPUT_METHOD`. MyVoice has no internet permission. The offline indicator describes transcription only.
-- **Memory.** [Recording.kt](app/src/main/java/app/myvoice/android/Recording.kt) limits queued and active audio to five clips. Overload stops recording and warns that a clip was lost. The displayed transcript grows with the session. Audio buffers are cleared after processing, but managed strings and native allocations can remain in memory.
+- **Memory.** [Recording.kt](app/src/main/java/app/myvoice/android/Recording.kt) limits queued and active audio to five clips. Overload stops recording and warns that a clip was lost. The shared model is scheduled for release 60 seconds after both interfaces become inactive. The displayed transcript grows with the session. Audio buffers are cleared after processing, but managed strings and native allocations can remain in memory.
 - **Storage.** The app retains a private model copy and display, recording and insertion preferences. It has no recording archive, transcript history or clipboard integration. Interrupted imports may leave temporary model bytes. Leaving the recorder or changing fields can discard a draft.
 - **Insertion.** [VoiceKeyboard.kt](app/src/main/java/app/myvoice/android/VoiceKeyboard.kt) checks the active editor before committing. Insertion can replace selected text. The receiving app controls what happens next. Only a completed manual pause starts the timer. Silence alone cannot trigger it.
 
@@ -62,7 +64,7 @@ The accuracy sample covers 73 LibriSpeech speakers, one clip per speaker. Nano m
 
 [APK checksums and signer](releases/README.md#verify-the-downloads) · [Dependency checksums](dependencies.sha256)
 
-For a source build, use JDK 21, Android SDK 35, Build Tools 35.0.0 and Python 3. Set `ANDROID_HOME` to the SDK directory. The build uses curl, zip, unzip, shasum and OpenSSL. It retrieves [pinned dependencies](dependencies.sha256) on first use. Keep the generated signing key and password in `.build/` private.
+For a source build, use JDK 21, Android SDK 35, Build Tools 35.0.0 and Python 3. Set `ANDROID_HOME` to the SDK directory. The build uses curl, zip, unzip, shasum and OpenSSL. It retrieves [pinned dependencies](dependencies.sha256) on first use. For a signed build, restore the original signing files in `.build/` first. For unsigned verification set `export UNSIGNED=1` before building and auditing.
 
 ```sh
 export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
@@ -71,7 +73,7 @@ python3 tests/audit.py
 bash tests/keyboard.sh
 ```
 
-The APK checks cover signature validity, declared permissions, native library names, input method registration and selected source patterns. Host tests exercise editor changes, password flags, countdown cancellation, duplicate insertion prevention and an hour of simulated audio segmentation.
+Signed APK checks cover signature validity, declared permissions, native library names, input method registration and selected source patterns. Host tests exercise editor changes, password flags, countdown cancellation, duplicate insertion prevention and an hour of simulated audio segmentation.
 
 **Open checks.** Native library internals, network and filesystem behavior on hardware, password-field handling on a physical device and sustained battery use still need independent verification. Use non-sensitive test speech.
 

@@ -1,8 +1,14 @@
 # Android releases
 
+| Version | Build date | Time (PST) | Status |
+|---|---|---|---|
+| 0.6 Beta 1 | 2026-12-31 | 14:44:07 | [Built, requires local signing](../BETA-0.6.md) |
+
+## Original package archive
+
 [Download all eight signed APKs](https://github.com/sw00t/MyVoice/raw/refs/heads/main/releases/MyVoice-APKs.tar.xz) · [SHA-256 checksums](SHA256SUMS)
 
-Extract the archive and choose one APK. For a new installation use **MyVoice-0.3-alpha5.apk**. The [model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8) is a separate download. These are test builds. Android may prevent installing a lower version over a higher one.
+Extract the archive and choose one APK. The archive uses the original package ID and cannot update the current app. The [model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8) is a separate download. These are test builds. Android may prevent installing a lower version over a higher one.
 
 Build times come from the original signed APK files and use Pacific Standard Time (UTC−08:00).
 
@@ -28,7 +34,7 @@ cd MyVoice-APKs
 shasum -a 256 -c SHA256SUMS
 ```
 
-All eight packages use the same prototype signing certificate. Verify a package with Android SDK Build Tools.
+All eight archived packages use the same prototype signing certificate. Verify a package with Android SDK Build Tools.
 
 ```sh
 apksigner verify --print-certs MyVoice-0.3-alpha5.apk

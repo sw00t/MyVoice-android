@@ -1,15 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.myvoice.android" android:versionCode="13" android:versionName="0.5.0-alpha3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.myvoice.android.preview" android:versionCode="14" android:versionName="0.6.0-beta1">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="MyVoice" android:allowBackup="false" android:extractNativeLibs="false"
         android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
-        <activity android:name=".MainActivity" android:exported="true" android:excludeFromRecents="true">
+        <activity android:name="app.myvoice.android.MainActivity" android:exported="true" android:excludeFromRecents="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <service android:name=".VoiceKeyboard" android:label="@string/voice" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true">
+        <service android:name="app.myvoice.android.VoiceKeyboard" android:label="@string/voice" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true">
             <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
             <meta-data android:name="android.view.im" android:resource="@xml/method"/>
         </service>

@@ -72,12 +72,10 @@ class MainActivity : Activity() {
                 parent.addView(this,LinearLayout.LayoutParams(0,-2,1f))
             }
         }
-        val title = label("MYVOICE  /  $BUILD_LABEL  •  OFFLINE",13f,mint)
-        if (packageName == "app.myvoice.android.preview") {
-            title.text = "MyVoice $BUILD_LABEL  •  Offline     Test keyboard ›"
-            title.minimumHeight = (48 * resources.displayMetrics.density).toInt()
-            title.gravity = Gravity.CENTER_VERTICAL
-            title.setOnClickListener {
+        label("MyVoice $BUILD_LABEL  •  Offline     Test keyboard ›",13f,mint).apply {
+            minimumHeight = (48 * resources.displayMetrics.density).toInt()
+            gravity = Gravity.CENTER_VERTICAL
+            setOnClickListener {
                 if (!recording && !paused && !initializing) testKeyboard()
             }
         }
@@ -228,7 +226,7 @@ class MainActivity : Activity() {
 
     private var testDialog: android.app.AlertDialog? = null
 
-    // Temporary local fields for Preview testing. No text is read or saved.
+    // Temporary local fields for keyboard testing. No text is read or saved.
     private fun testKeyboard() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
