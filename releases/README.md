@@ -4,16 +4,18 @@
 
 Extract the archive and choose one APK. For a new installation use **MyVoice-0.3-alpha5.apk**. The [model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8) is a separate download. These are test builds. Android may prevent installing a lower version over a higher one.
 
-| Version | Change | Sanitized source |
-|---|---|---|
-| v0.3-alpha5 | Dedicated pause button graphic | [Browse](https://github.com/sw00t/MyVoice/tree/072a73911b71a514964ca55eb973f9f7d96a4d3a) · [ZIP](https://github.com/sw00t/MyVoice/archive/072a73911b71a514964ca55eb973f9f7d96a4d3a.zip) |
-| v0.3-alpha4 | Cancellable three-second auto-insert | [Browse](https://github.com/sw00t/MyVoice/tree/1522aff32ffed3036bedef68e6b11610d1264c7e) · [ZIP](https://github.com/sw00t/MyVoice/archive/1522aff32ffed3036bedef68e6b11610d1264c7e.zip) |
-| v0.3-alpha3 | One-tap keyboard switching | [Browse](https://github.com/sw00t/MyVoice/tree/97394b3345921fe5ad702ad789e9c3b07954b038) · [ZIP](https://github.com/sw00t/MyVoice/archive/97394b3345921fe5ad702ad789e9c3b07954b038.zip) |
-| v0.3-alpha2 | Keyboard picker and bottom controls | [Browse](https://github.com/sw00t/MyVoice/tree/0a6a4d9dee6c489b7074ab70ba45e9880c2898aa) · [ZIP](https://github.com/sw00t/MyVoice/archive/0a6a4d9dee6c489b7074ab70ba45e9880c2898aa.zip) |
-| v0.3-alpha1 | Voice keyboard with draft preview | [Browse](https://github.com/sw00t/MyVoice/tree/2953c2d7292a67f164b54e55be9f5091804b3bdd) · [ZIP](https://github.com/sw00t/MyVoice/archive/2953c2d7292a67f164b54e55be9f5091804b3bdd.zip) |
-| v0.2-alpha2 | Adaptive launcher icon and transcript sizing | [Browse](https://github.com/sw00t/MyVoice/tree/1f7f86ea1093ee1d328ed45437b186e2ca8f324f) · [ZIP](https://github.com/sw00t/MyVoice/archive/1f7f86ea1093ee1d328ed45437b186e2ca8f324f.zip) |
-| v0.2-alpha1 | Long-form dictation, pause and resume | [Browse](https://github.com/sw00t/MyVoice/tree/4c75c3e905c209acdc71809208d93ef7dbb46e7d) · [ZIP](https://github.com/sw00t/MyVoice/archive/4c75c3e905c209acdc71809208d93ef7dbb46e7d.zip) |
-| v0.1-alpha1 | Offline transcription and local model verification | [Browse](https://github.com/sw00t/MyVoice/tree/93a4690e5f6411cdb62fa2c50b0014efa3c682c8) · [ZIP](https://github.com/sw00t/MyVoice/archive/93a4690e5f6411cdb62fa2c50b0014efa3c682c8.zip) |
+Build times come from the original signed APK files and use Pacific Standard Time (UTC−08:00).
+
+| Version | Build date | Time (PST) | Change | Sanitized source |
+|---|---|---|---|---|
+| v0.3-alpha5 | 2026-12-31 | 10:23:56 | Dedicated pause button graphic | [Browse](https://github.com/sw00t/MyVoice/tree/072a73911b71a514964ca55eb973f9f7d96a4d3a) · [ZIP](https://github.com/sw00t/MyVoice/archive/072a73911b71a514964ca55eb973f9f7d96a4d3a.zip) |
+| v0.3-alpha4 | 2026-12-31 | 10:17:32 | Cancellable three-second auto-insert | [Browse](https://github.com/sw00t/MyVoice/tree/1522aff32ffed3036bedef68e6b11610d1264c7e) · [ZIP](https://github.com/sw00t/MyVoice/archive/1522aff32ffed3036bedef68e6b11610d1264c7e.zip) |
+| v0.3-alpha3 | 2026-12-31 | 10:07:53 | One-tap keyboard switching | [Browse](https://github.com/sw00t/MyVoice/tree/97394b3345921fe5ad702ad789e9c3b07954b038) · [ZIP](https://github.com/sw00t/MyVoice/archive/97394b3345921fe5ad702ad789e9c3b07954b038.zip) |
+| v0.3-alpha2 | 2026-12-31 | 09:49:48 | Keyboard picker and bottom controls | [Browse](https://github.com/sw00t/MyVoice/tree/0a6a4d9dee6c489b7074ab70ba45e9880c2898aa) · [ZIP](https://github.com/sw00t/MyVoice/archive/0a6a4d9dee6c489b7074ab70ba45e9880c2898aa.zip) |
+| v0.3-alpha1 | 2026-12-31 | 09:41:26 | Voice keyboard with draft preview | [Browse](https://github.com/sw00t/MyVoice/tree/2953c2d7292a67f164b54e55be9f5091804b3bdd) · [ZIP](https://github.com/sw00t/MyVoice/archive/2953c2d7292a67f164b54e55be9f5091804b3bdd.zip) |
+| v0.2-alpha2 | 2026-12-31 | 09:36:17 | Adaptive launcher icon and transcript sizing | [Browse](https://github.com/sw00t/MyVoice/tree/1f7f86ea1093ee1d328ed45437b186e2ca8f324f) · [ZIP](https://github.com/sw00t/MyVoice/archive/1f7f86ea1093ee1d328ed45437b186e2ca8f324f.zip) |
+| v0.2-alpha1 | 2026-12-31 | 09:22:10 | Long-form dictation, pause and resume | [Browse](https://github.com/sw00t/MyVoice/tree/4c75c3e905c209acdc71809208d93ef7dbb46e7d) · [ZIP](https://github.com/sw00t/MyVoice/archive/4c75c3e905c209acdc71809208d93ef7dbb46e7d.zip) |
+| v0.1-alpha1 | 2026-12-31 | 08:57:00 | Offline transcription and local model verification | [Browse](https://github.com/sw00t/MyVoice/tree/93a4690e5f6411cdb62fa2c50b0014efa3c682c8) · [ZIP](https://github.com/sw00t/MyVoice/archive/93a4690e5f6411cdb62fa2c50b0014efa3c682c8.zip) |
 
 ## Verify the downloads
 
