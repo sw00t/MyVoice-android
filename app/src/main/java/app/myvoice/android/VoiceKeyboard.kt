@@ -17,6 +17,11 @@ class VoiceKeyboard : InputMethodService() {
     private val main = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("display", MODE_PRIVATE) }
     private lateinit var panel: LinearLayout
+    private lateinit var header: LinearLayout
+    private lateinit var sizes: LinearLayout
+    private lateinit var sizeSlider: SeekBar
+    private lateinit var sizeKey: Button
+    private val sizing get() = sizes.visibility == View.VISIBLE
     private lateinit var status: TextView
     private lateinit var preview: TextView
     private lateinit var scroll: ScrollView
@@ -28,7 +33,7 @@ class VoiceKeyboard : InputMethodService() {
             if (!countdown.active) return
             if (!valid(ticket) || !isInputViewShown || !panel.isShown) { discard(); return }
             val safe = ready && paused && !busy && session == null && preview.length()>0 &&
-                !record.isPressed && !clear.isPressed && !insert.isPressed &&
+                !sizing && !sizeKey.isPressed && !record.isPressed && !clear.isPressed && !insert.isPressed &&
                 prefs.getBoolean("auto_insert",true)
             when (val left = countdown.tick(ticket,android.os.SystemClock.elapsedRealtime(),safe)) {
                 -1 -> holdDraft()
@@ -123,6 +128,7 @@ class VoiceKeyboard : InputMethodService() {
             parent.addView(this,params)
         }
         val top = row()
+        header = top
         TextView(this).apply {
             text = "●  OFFLINE"
             textSize = 10f
@@ -139,12 +145,43 @@ class VoiceKeyboard : InputMethodService() {
         fun picker() {
             getSystemService(InputMethodManager::class.java).showInputMethodPicker()
         }
+        val dark = Color.rgb(29,35,35)
+        sizeKey = key(top,"Aa",30,48,dark,mint) {
+            if (countdown.active) holdDraft()
+            showSizes(true)
+        }.apply {
+            textSize = 15f
+            contentDescription = "Adjust keyboard transcript size"
+            (layoutParams as LinearLayout.LayoutParams).marginEnd = dp(6)
+            setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN && countdown.active) holdDraft()
+                false
+            }
+        }
         switcher = key(top,"Keyboards",30,84,Color.rgb(29,35,35),Color.LTGRAY) {
             val switched = try { switchToPreviousInputMethod() } catch (_:RuntimeException) { false }
             if (!switched) picker()
         }
         switcher.contentDescription = "Previous keyboard. Hold for keyboard list."
         switcher.setOnLongClickListener { picker(); true }
+        // Swap the header in place so the draft and recording controls stay put.
+        sizes = row().apply { visibility = View.GONE }
+        val value = TextView(this).apply {
+            setTextColor(mint)
+            textSize = 13f
+            gravity = Gravity.CENTER
+            sizes.addView(this,LinearLayout.LayoutParams(dp(52),dp(49)))
+        }
+        sizeSlider = SeekBar(this).apply {
+            min = TextScale.MIN
+            max = TextScale.MAX
+            isSaveEnabled = false
+            contentDescription = "Keyboard transcript size in scaled pixels"
+            thumbTintList = ColorStateList.valueOf(mint)
+            progressTintList = thumbTintList
+            sizes.addView(this,LinearLayout.LayoutParams(0,dp(49),1f))
+        }
+        key(sizes,"Done",30,66,dark,mint) { showSizes(false) }
         val field = FrameLayout(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(14).toFloat()
@@ -168,6 +205,22 @@ class VoiceKeyboard : InputMethodService() {
         }
         field.addView(guide,FrameLayout.LayoutParams(-1,-1))
         panel.addView(field,LinearLayout.LayoutParams(-1,dp(125)))
+        fun applySize(sp:Int) {
+            val atEnd = !scroll.canScrollVertically(1)
+            preview.textSize = sp.toFloat()
+            value.text = "$sp sp"
+            if (sizing) guide.textSize = sp.toFloat()
+            if (atEnd && preview.length() > 0) scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        }
+        sizeSlider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar:SeekBar, sp:Int, fromUser:Boolean) {
+                applySize(sp)
+                if (fromUser) prefs.edit().putInt("keyboard_sp",sp).apply()
+            }
+            override fun onStartTrackingTouch(bar:SeekBar) {}
+            override fun onStopTrackingTouch(bar:SeekBar) {}
+        })
+        applySize(sizeSlider.progress)
         val bar = row().apply { setPadding(dp(6),dp(10),dp(6),dp(2)) }
         clear = key(bar,"Clear",25,0,Color.rgb(39,43,48),Color.WHITE) {
             clearDraft()
@@ -208,7 +261,18 @@ class VoiceKeyboard : InputMethodService() {
         render("MyVoice")
         return panel
     }
+    private fun showSizes(open:Boolean) {
+        header.visibility = if (open) View.GONE else View.VISIBLE
+        sizes.visibility = if (open) View.VISIBLE else View.GONE
+        guide.textSize = if (open) sizeSlider.progress.toFloat() else 13f
+        guide.text = when {
+            open -> "Your transcript will look this size."
+            prefs.getBoolean("auto_insert",true) -> "Tap pause to insert after 3 seconds."
+            else -> "Review here. Insert sends text to the active field."
+        }
+    }
     private fun clearDraft() {
+        showSizes(false)
         cancelTimer()
         preview.text = ""
         guide.visibility = View.VISIBLE
@@ -251,9 +315,9 @@ class VoiceKeyboard : InputMethodService() {
         super.onStartInputView(info,restarting)
         discard()
         if (!::panel.isInitialized) return
-        guide.text = if (prefs.getBoolean("auto_insert",true))
-            "Tap pause to insert after 3 seconds." else "Review here. Insert sends text to the active field."
-        preview.textSize = TextScale.clamp(prefs.getInt("transcript_sp",TextScale.DEFAULT)).toFloat()
+        sizeSlider.progress = TextScale.keyboard(
+            prefs.getInt("transcript_sp",TextScale.DEFAULT),
+            if (prefs.contains("keyboard_sp")) prefs.getInt("keyboard_sp",TextScale.DEFAULT) else null)
         val t = gate.begin(currentInputConnection,info?.inputType ?: 0)
         ticket = t
         if (!valid(t)) { render("Unavailable in this field"); return }
@@ -314,7 +378,7 @@ class VoiceKeyboard : InputMethodService() {
                     else -> "Review before inserting"
                 })
                 countdown.arm(t,android.os.SystemClock.elapsedRealtime(),
-                    prefs.getBoolean("auto_insert",true),paused,preview.length()>0)
+                    prefs.getBoolean("auto_insert",true) && !sizing && !sizeKey.isPressed,paused,preview.length()>0)
                 if (countdown.active) clock.run()
             } else discard()
         })
