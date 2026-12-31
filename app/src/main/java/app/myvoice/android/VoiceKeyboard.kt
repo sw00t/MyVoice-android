@@ -62,7 +62,7 @@ class VoiceKeyboard : InputMethodService() {
         super.onUpdateSelection(oldSelStart,oldSelEnd,newSelStart,newSelEnd,candidatesStart,candidatesEnd)
         if (countdown.active && (oldSelStart != newSelStart || oldSelEnd != newSelEnd)) holdDraft()
     }
-    private lateinit var switcher: Button
+    private lateinit var switcher: ImageButton
     private lateinit var guide: TextView
     private lateinit var insert: Button
     private lateinit var clear: Button
@@ -158,12 +158,28 @@ class VoiceKeyboard : InputMethodService() {
                 false
             }
         }
-        switcher = key(top,"Keyboards",30,84,Color.rgb(29,35,35),Color.LTGRAY) {
-            val switched = try { switchToPreviousInputMethod() } catch (_:RuntimeException) { false }
-            if (!switched) picker()
+        switcher = ImageButton(this).apply {
+            val face = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(15).toFloat()
+                setColor(dark)
+            }
+            val ripple = android.graphics.drawable.RippleDrawable(
+                ColorStateList.valueOf(0x36FFFFFF),face,null)
+            val inset = (dp(49)-dp(30))/2
+            backgroundTintList = null
+            background = android.graphics.drawable.InsetDrawable(ripple,0,inset,0,dp(49)-dp(30)-inset)
+            setPadding(0,0,0,0)
+            imageTintList = null
+            scaleType = ImageView.ScaleType.CENTER
+            setImageResource(KEYBOARD_ART)
+            contentDescription = "Previous keyboard. Hold for keyboard list."
+            setOnClickListener {
+                val switched = try { switchToPreviousInputMethod() } catch (_:RuntimeException) { false }
+                if (!switched) picker()
+            }
+            setOnLongClickListener { picker(); true }
+            top.addView(this,LinearLayout.LayoutParams(dp(58),dp(49)))
         }
-        switcher.contentDescription = "Previous keyboard. Hold for keyboard list."
-        switcher.setOnLongClickListener { picker(); true }
         // Swap the header in place so the draft and recording controls stay put.
         sizes = row().apply { visibility = View.GONE }
         val value = TextView(this).apply {

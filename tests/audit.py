@@ -4,7 +4,7 @@ import subprocess, zipfile, re
 root=Path(__file__).resolve().parents[1]
 import os
 preview=os.getenv("PREVIEW")=="1"
-apk=root/("MyVoice-Preview-0.5-alpha1.apk" if preview else "MyVoice-0.5-alpha1.apk")
+apk=root/("MyVoice-Preview-0.5-alpha2.apk" if preview else "MyVoice-0.5-alpha2.apk")
 subprocess.run(['apksigner','verify',str(apk)],check=True)
 perms=subprocess.check_output(['aapt','dump','permissions',str(apk)],text=True)
 assert [x for x in perms.splitlines() if 'permission' in x]==["uses-permission: name='android.permission.RECORD_AUDIO'"]
@@ -29,3 +29,8 @@ assert 'M31,7 H35 V22 H31 Z M39,7 H43 V22 H39 Z' in pause
 assert 'setImageResource(PAUSE_ART)' in source
 assert 'pauseKey.visibility = if (ui.recording) View.VISIBLE else View.GONE' in source
 print('PASS packaged orange vector, two white bars and recording-state binding')
+switch_art=subprocess.check_output(['aapt','dump','xmltree',str(apk),'res/drawable/previous_keyboard.xml'],text=True)
+assert '0xff71e9c6' in switch_art and '0xffe3ecea' in switch_art
+assert 'setImageResource(KEYBOARD_ART)' in source and 'switchToPreviousInputMethod()' in source
+assert 'setOnLongClickListener { picker(); true }' in source and 'switcher.isEnabled = ui.canSwitch' in source
+print('PASS packaged keyboard and return arrow, switch handlers and enabled-state guard')

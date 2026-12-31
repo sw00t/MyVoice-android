@@ -43,6 +43,9 @@ aapt2 link resources.zip -I android-35/android.jar --manifest "$src/AndroidManif
 pause_id=$(awk '$2=="drawable" && $3=="recording_pause" { print $4 }' app-symbols.txt)
 test -n "$pause_id"
 printf 'package app.myvoice.android\ninternal const val PAUSE_ART = %s\n' "$pause_id" > LinkedIcon.kt
+keyboard_id=$(awk '$2=="drawable" && $3=="previous_keyboard" { print $4 }' app-symbols.txt)
+test -n "$keyboard_id"
+printf 'internal const val KEYBOARD_ART = %s\n' "$keyboard_id" >> LinkedIcon.kt
 bash "$root/compile.sh" "$root/app/src/main/java" LinkedIcon.kt -d app.jar
 java -cp r8.jar com.android.tools.r8.D8 --min-api 30 --lib android-35/android.jar --output dex app.jar classes.jar kotlin-stdlib.jar ann.jar
 zip -q -0 base.apk lib/arm64-v8a/*.so
@@ -52,7 +55,7 @@ if [[ ! -f dev.p12 ]]; then
   openssl rand -hex 18 >keypass
   keytool -genkeypair -keystore dev.p12 -storepass:file keypass -alias test -keyalg RSA -validity 3650 -dname 'CN=MyVoice Prototype'
 fi
-apk="$root/$name-0.5-alpha1.apk"
+apk="$root/$name-0.5-alpha2.apk"
 apksigner sign --ks dev.p12 --ks-pass file:keypass --out "$apk" aligned.apk
 apksigner verify --verbose "$apk"
 zipalign -c -P 16 4 "$apk"
