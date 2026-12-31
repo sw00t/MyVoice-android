@@ -1,5 +1,7 @@
 # MyVoice 0.6 Beta 1
 
+**Device validation passed.** The tester confirmed local signing, installation and successful device tests. This is the current Android development baseline.
+
 The app and keyboard now display **MyVoice**. Android still uses `app.myvoice.android.preview` with version code 14. Installing the correctly signed APK over Preview keeps the model and settings. The original app.myvoice.android installation is separate. Check the version in the header if both icons appear.
 
 ## Sign the supplied build on macOS
@@ -14,7 +16,13 @@ bash sign.sh
 
 The script checks the input APK and Android signing tool hashes. If Android Build Tools 35.0.0 is missing, it fetches the official Google tools archive first. The signing password passes through a local pipe. A matching certificate is required before the script releases **MyVoice-0.6-beta1.apk**. Transfer that file to Android and choose Update. The unsigned file cannot be installed.
 
-For other file locations, supply the absolute private key path and extracted recovery kit folder as arguments to sign.sh. Keep all recovery material private.
+For custom paths, pass the private key file first and the extracted recovery kit directory second. Use absolute paths. The directory must contain `dev.p12` and `password.oaep`.
+
+```sh
+bash sign.sh "$HOME/MyVoice-Recovery/recovery.pem" "$HOME/Downloads/MyVoice-Recovery-Kit"
+```
+
+The [Beta 1 signing script](releases/0.6-beta1/sign.sh) runs beside the supplied unsigned APK. Keep the private key, recovery kit and passwords outside the repository.
 
 ## Build from source
 
@@ -31,5 +39,5 @@ bash tests/keyboard.sh
 
 ## Follow-up
 
-Paragraph spacing after silence needs further tuning. The existing Off, 2, 3 and 5 second choices and the transcription engine are unchanged. Check the recorder, keyboard selection and insertion after upgrading.
+Paragraph spacing after silence needs further tuning. The existing Off, 2, 3 and 5 second choices and the transcription engine are unchanged.
 

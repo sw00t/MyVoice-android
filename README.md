@@ -2,7 +2,7 @@
 
 Offline dictation for Android. Record a long note or switch to the voice keyboard to dictate into a text field.
 
-**0.6 Beta 1** · [Build and upgrade notes](BETA-0.6.md)
+**0.6 Beta 1** · Installed and tested on Android · [Build and upgrade notes](BETA-0.6.md)
 
 **Core components** · [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) · [INT8 ONNX model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8) · ONNX Runtime 1.22.0 · Kotlin 2.1.20 · Android AudioRecord and InputMethodService
 

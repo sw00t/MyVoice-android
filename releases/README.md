@@ -2,7 +2,7 @@
 
 | Version | Build date | Time (PST) | Status |
 |---|---|---|---|
-| 0.6 Beta 1 | 2026-12-31 | 14:44:07 | [Built, requires local signing](../BETA-0.6.md) |
+| 0.6 Beta 1 | 2026-12-31 | 14:44:07 | [Signed locally, installed and tested](../BETA-0.6.md) |
 
 ## Original package archive
 
