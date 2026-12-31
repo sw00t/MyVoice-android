@@ -72,7 +72,15 @@ class MainActivity : Activity() {
                 parent.addView(this,LinearLayout.LayoutParams(0,-2,1f))
             }
         }
-        label("MYVOICE     /     0.3 α5     •     OFFLINE",13f,mint)
+        val title = label("MYVOICE  /  $BUILD_LABEL  •  OFFLINE",13f,mint)
+        if (packageName == "app.myvoice.android.preview") {
+            title.text = "MyVoice $BUILD_LABEL  •  Offline     Test keyboard ›"
+            title.minimumHeight = (48 * resources.displayMetrics.density).toInt()
+            title.gravity = Gravity.CENTER_VERTICAL
+            title.setOnClickListener {
+                if (!recording && !paused && !initializing) testKeyboard()
+            }
+        }
         val shortcuts = LinearLayout(this)
         root.addView(shortcuts,LinearLayout.LayoutParams(-1,-2))
         val setup = button("Enable MyVoice",shortcuts) {
@@ -218,6 +226,42 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private var testDialog: android.app.AlertDialog? = null
+
+    // Temporary local fields for Preview testing. No text is read or saved.
+    private fun testKeyboard() {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+            importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+        }
+        fun field(label:String, variation:Int) = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or variation or
+                android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            hint = label
+            isSaveEnabled = false
+            setFreezesText(false)
+            imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+            box.addView(this,LinearLayout.LayoutParams(-1,-2))
+        }
+        val normal = field("Dictate sample text here",0)
+        val secret = field("Password test • leave empty",android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle("Test keyboard")
+            .setMessage("Use sample text only. Tap the second field without typing. MyVoice should disable recording and insertion.")
+            .setView(box)
+            .setPositiveButton("Done",null)
+            .create()
+        dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        testDialog = dialog
+        dialog.setOnDismissListener {
+            normal.setText("")
+            secret.setText("")
+            if (testDialog === dialog) testDialog = null
+        }
+        dialog.show()
+    }
+
     private var generation = 0
     private var initializing = false
     private var pendingCheck = false
@@ -361,6 +405,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        testDialog?.dismiss()
         session?.cancel()
         session = null
         paused = false

@@ -4,7 +4,7 @@ import subprocess, zipfile, re
 root=Path(__file__).resolve().parents[1]
 import os
 preview=os.getenv("PREVIEW")=="1"
-apk=root/("MyVoice-Preview-0.5-alpha2.apk" if preview else "MyVoice-0.5-alpha2.apk")
+apk=root/("MyVoice-Preview-0.5-alpha3.apk" if preview else "MyVoice-0.5-alpha3.apk")
 subprocess.run(['apksigner','verify',str(apk)],check=True)
 perms=subprocess.check_output(['aapt','dump','permissions',str(apk)],text=True)
 assert [x for x in perms.splitlines() if 'permission' in x]==["uses-permission: name='android.permission.RECORD_AUDIO'"]
@@ -34,3 +34,9 @@ assert '0xff71e9c6' in switch_art and '0xffe3ecea' in switch_art
 assert 'setImageResource(KEYBOARD_ART)' in source and 'switchToPreviousInputMethod()' in source
 assert 'setOnLongClickListener { picker(); true }' in source and 'switcher.isEnabled = ui.canSwitch' in source
 print('PASS packaged keyboard and return arrow, switch handlers and enabled-state guard')
+if preview:
+    cert=subprocess.check_output(['apksigner','verify','--print-certs',str(apk)],text=True)
+    assert 'Signer #1 certificate SHA-256 digest: 863baa869f9afd606762c44f02847ad56ea58af750bdb71407c886406f1a80b8' in cert
+    assert 'app.myvoice.android.preview' in manifest
+    assert 'TYPE_TEXT_VARIATION_PASSWORD' in source and 'IME_FLAG_NO_PERSONALIZED_LEARNING' in source
+    print('PASS Preview signer, package and local test field declarations')

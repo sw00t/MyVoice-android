@@ -6,3 +6,7 @@
 *.wav
 *.pcm
 .DS_Store
+keypass
+*.pem
+*.jks
+*.keystore

@@ -7,6 +7,12 @@ export PATH="${BUILD_TOOLS:-$sdk/build-tools/35.0.0}:$PATH"
 platform="$sdk/platforms/android-35"
 mkdir -p "$root/.build"
 cd "$root/.build"
+if [[ "${PREVIEW:-0}" == 1 ]]; then
+  bash "$root/check-signing.sh"
+elif [[ -e dev.p12 || -e keypass ]] && [[ ! -s dev.p12 || ! -s keypass ]]; then
+  echo 'Incomplete signing files. Refusing to replace either file.' >&2
+  exit 1
+fi
 ln -sfn "$platform" android-35
 fetch(){
   if [[ ! -f "$2" ]]; then curl -fLsS "$1" -o "$2.part"; mv "$2.part" "$2"; fi
@@ -46,16 +52,19 @@ printf 'package app.myvoice.android\ninternal const val PAUSE_ART = %s\n' "$paus
 keyboard_id=$(awk '$2=="drawable" && $3=="previous_keyboard" { print $4 }' app-symbols.txt)
 test -n "$keyboard_id"
 printf 'internal const val KEYBOARD_ART = %s\n' "$keyboard_id" >> LinkedIcon.kt
+version=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$src/AndroidManifest.xml")
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha[0-9]+$ ]]
+printf 'internal const val BUILD_LABEL = "%s"\n' "$version" >> LinkedIcon.kt
 bash "$root/compile.sh" "$root/app/src/main/java" LinkedIcon.kt -d app.jar
 java -cp r8.jar com.android.tools.r8.D8 --min-api 30 --lib android-35/android.jar --output dex app.jar classes.jar kotlin-stdlib.jar ann.jar
 zip -q -0 base.apk lib/arm64-v8a/*.so
 zip -qj base.apk dex/classes.dex
 zipalign -f -P 16 4 base.apk aligned.apk
-if [[ ! -f dev.p12 ]]; then
+if [[ "${PREVIEW:-0}" != 1 && ! -f dev.p12 ]]; then
   openssl rand -hex 18 >keypass
   keytool -genkeypair -keystore dev.p12 -storepass:file keypass -alias test -keyalg RSA -validity 3650 -dname 'CN=MyVoice Prototype'
 fi
-apk="$root/$name-0.5-alpha2.apk"
+apk="$root/$name-0.5-alpha3.apk"
 apksigner sign --ks dev.p12 --ks-pass file:keypass --out "$apk" aligned.apk
 apksigner verify --verbose "$apk"
 zipalign -c -P 16 4 "$apk"
