@@ -72,7 +72,7 @@ class MainActivity : Activity() {
                 parent.addView(this,LinearLayout.LayoutParams(0,-2,1f))
             }
         }
-        label("MYVOICE     /     0.3 α2     •     OFFLINE",13f,mint)
+        label("MYVOICE     /     0.3 α3     •     OFFLINE",13f,mint)
         val shortcuts = LinearLayout(this)
         root.addView(shortcuts,LinearLayout.LayoutParams(-1,-2))
         val setup = button("Enable MyVoice",shortcuts) {

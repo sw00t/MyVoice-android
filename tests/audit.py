@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess, zipfile, re
 root=Path(__file__).resolve().parents[1]
-apk=root/'MyVoice-0.3-alpha2.apk'
+apk=root/'MyVoice-0.3-alpha3.apk'
 subprocess.run(['apksigner','verify',str(apk)],check=True)
 perms=subprocess.check_output(['aapt','dump','permissions',str(apk)],text=True)
 assert [x for x in perms.splitlines() if 'permission' in x]==["uses-permission: name='android.permission.RECORD_AUDIO'"]

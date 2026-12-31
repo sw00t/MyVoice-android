@@ -35,7 +35,7 @@ if [[ ! -f dev.p12 ]]; then
   openssl rand -hex 18 >keypass
   keytool -genkeypair -keystore dev.p12 -storepass:file keypass -alias test -keyalg RSA -validity 3650 -dname 'CN=MyVoice Prototype'
 fi
-apk="$root/MyVoice-0.3-alpha2.apk"
+apk="$root/MyVoice-0.3-alpha3.apk"
 apksigner sign --ks dev.p12 --ks-pass file:keypass --out "$apk" aligned.apk
 apksigner verify --verbose "$apk"
 zipalign -c -P 16 4 "$apk"

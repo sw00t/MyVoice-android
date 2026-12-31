@@ -21,7 +21,8 @@ class VoiceKeyboard : InputMethodService() {
     private lateinit var preview: TextView
     private lateinit var scroll: ScrollView
     private lateinit var record: Button
-    private lateinit var pause: Button
+    private lateinit var switcher: Button
+    private lateinit var guide: TextView
     private lateinit var insert: Button
     private lateinit var clear: Button
     private var session: Recording? = null
@@ -50,70 +51,118 @@ class VoiceKeyboard : InputMethodService() {
             gravity = Gravity.CENTER_VERTICAL
             panel.addView(this,LinearLayout.LayoutParams(-1,-2))
         }
-        fun key(parent:LinearLayout,title:String, weight:Float, click:()->Unit) =
-            Button(this).apply {
-                text = title
-                textSize = 14f
-                isAllCaps = false
-                minWidth = 0
-                setPadding(0,0,0,0)
-                backgroundTintList = ColorStateList.valueOf(Color.rgb(29,35,35))
-                setTextColor(Color.WHITE)
-                setOnClickListener { click() }
-                parent.addView(this,LinearLayout.LayoutParams(0,dp(50),weight))
+        fun key(parent:LinearLayout,title:String, height:Int, width:Int, fill:Int, ink:Int,
+                click:()->Unit) = Button(this).apply {
+            val circle = height == 74
+            val target = maxOf(49,height)
+            val pad = (dp(target)-dp(height))/2
+            val face = android.graphics.drawable.GradientDrawable().apply {
+                shape = if (circle) android.graphics.drawable.GradientDrawable.OVAL
+                        else android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = dp(height)/2f
+                setColor(fill)
             }
-        val top = row()
-        status = TextView(this).apply {
-            textSize = 13f
-            setTextColor(mint)
-            top.addView(this,LinearLayout.LayoutParams(0,-2,2.3f))
+            val ripple = android.graphics.drawable.RippleDrawable(
+                ColorStateList.valueOf(0x36FFFFFF),face,null)
+            stateListAnimator = null
+            elevation = 0f
+            backgroundTintList = null
+            background = android.graphics.drawable.InsetDrawable(ripple,0,pad,0,dp(target)-dp(height)-pad)
+            minWidth = 0
+            minHeight = 0
+            minimumWidth = 0
+            minimumHeight = 0
+            setPadding(0,0,0,0)
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            text = title
+            textSize = if (circle) 15f else if (height==30) 12f else 14f
+            isAllCaps = false
+            setSingleLine(true)
+            setTextColor(ink)
+            setTypeface(android.graphics.Typeface.create("sans-serif-medium",0))
+            setOnClickListener { click() }
+            val params = if (width==0) LinearLayout.LayoutParams(0,dp(target),1f)
+                         else LinearLayout.LayoutParams(dp(width),dp(target))
+            if (circle) params.setMargins(dp(16),0,dp(16),0)
+            parent.addView(this,params)
         }
-        key(top,"Keyboards",1f) {
-            // Do not invalidate the field if the user dismisses the system picker.
-            // Actual keyboard changes invalidate it through the input lifecycle.
-            if (session != null) end(false)
+        val top = row()
+        TextView(this).apply {
+            text = "●  OFFLINE"
+            textSize = 10f
+            letterSpacing = 0.06f
+            setTextColor(Color.rgb(122,179,160))
+            setPadding(dp(3),0,dp(12),0)
+            top.addView(this)
+        }
+        status = TextView(this).apply {
+            textSize = 12f
+            setTextColor(Color.rgb(191,203,200))
+            top.addView(this,LinearLayout.LayoutParams(0,-2,1f))
+        }
+        fun picker() {
             getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+        }
+        switcher = key(top,"Keyboards",30,84,Color.rgb(29,35,35),Color.LTGRAY) {
+            val switched = try { switchToPreviousInputMethod() } catch (_:RuntimeException) { false }
+            if (!switched) picker()
+        }
+        switcher.contentDescription = "Previous keyboard. Hold for keyboard list."
+        switcher.setOnLongClickListener { picker(); true }
+        val field = FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(Color.rgb(12,15,16))
+            }
         }
         preview = TextView(this).apply {
             isSaveEnabled = false
             setTextColor(Color.WHITE)
-            setHintTextColor(Color.LTGRAY)
-            hint = "Review here. Insert sends text to the active field."
+            setPadding(dp(12),dp(9),dp(12),dp(9))
         }
         scroll = ScrollView(this).apply { addView(preview) }
-        panel.addView(scroll,LinearLayout.LayoutParams(-1,dp(100)))
-        val bar = row()
-        record = key(bar,"Record",1.15f) {
-            if (session != null) end(false) else start()
+        field.addView(scroll,FrameLayout.LayoutParams(-1,-1))
+        guide = TextView(this).apply {
+            text = "Review here. Insert sends text to the active field."
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setPadding(dp(18),0,dp(18),0)
+            setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.ITALIC)
+            setTextColor(Color.rgb(141,148,150))
         }
-        record.backgroundTintList = ColorStateList.valueOf(mint)
-        record.setTextColor(Color.BLACK)
-        pause = key(bar,"Pause",1f) { if (paused) start() else end(true) }
-        clear = key(bar,"Clear",0.85f) {
+        field.addView(guide,FrameLayout.LayoutParams(-1,-1))
+        panel.addView(field,LinearLayout.LayoutParams(-1,dp(100)))
+        val bar = row().apply { setPadding(dp(6),dp(10),dp(6),dp(2)) }
+        clear = key(bar,"Clear",25,0,Color.rgb(39,43,48),Color.WHITE) {
             clearDraft()
-            render("MyVoice  •  Ready")
+            render("Ready")
         }
-        insert = key(bar,"Insert",1f) { commit() }
+        record = key(bar,"Record",74,74,Color.rgb(211,36,57),Color.WHITE) {
+            if (session != null) end() else start()
+        }
+        insert = key(bar,"Insert",25,0,mint,Color.BLACK) { commit() }
         render("MyVoice")
         return panel
     }
     private fun clearDraft() {
         preview.text = ""
+        guide.visibility = View.VISIBLE
         paused = false
         ticks = 0
     }
     private fun render(message:String) {
         status.text = message
-        val running = session != null
-        val draft = preview.length() > 0
-        panel.keepScreenOn = running
-        record.text = if (running) "Stop" else "Record"
-        record.isEnabled = ready && !busy && (running || (!draft && !paused))
-        pause.text = if (paused) "Resume" else "Pause"
-        pause.isEnabled = ready && !busy && (running || paused)
-        clear.isEnabled = !running && (draft || paused)
-        insert.isEnabled = ready && !running && draft
-        for (button in listOf(record,pause,clear,insert)) button.alpha = if (button.isEnabled) 1f else 0.42f
+        val ui = VoiceControls(session != null,busy,ready,paused,preview.length()>0)
+        panel.keepScreenOn = ui.recording
+        record.text = ui.centerLabel
+        record.contentDescription = if (paused) "Resume recording" else ui.centerLabel
+        record.isEnabled = ui.canRecord
+        clear.isEnabled = ui.canClear
+        insert.isEnabled = ui.canInsert
+        switcher.isEnabled = ui.canSwitch
+        for (button in listOf(record,clear,insert,switcher))
+            button.alpha = if (button.isEnabled) 1f else 0.48f
     }
     private fun discard() {
         gate.reset()
@@ -147,13 +196,13 @@ class VoiceKeyboard : InputMethodService() {
         if (!file.exists()) { render("Import model in MyVoice first"); return }
         AudioCore.attach()
         attached = true
-        render("MyVoice  •  Loading…")
+        render("Loading…")
         AudioCore.worker.execute {
             val ok = try { AudioCore.prepare(file); true } catch (_:Exception) { false }
             main.post {
                 if (valid(t)) {
                     ready = ok
-                    render(if (ok) "MyVoice  •  Ready" else "Check model in MyVoice")
+                    render(if (ok) "Ready" else "Check model in MyVoice")
                 }
             }
         }
@@ -174,6 +223,7 @@ class VoiceKeyboard : InputMethodService() {
             if (valid(t)) {
                 val part = novel(preview.text.takeLast(300).toString(),words,overlap)
                 if (part.isNotBlank()) {
+                    guide.visibility = View.GONE
                     if (preview.length()>0) preview.append(" ")
                     preview.append(part)
                     scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
@@ -189,7 +239,7 @@ class VoiceKeyboard : InputMethodService() {
                 paused = pausing && !auto && error == null
                 if (!paused) ticks = 0
                 render(error ?: when {
-                    paused -> "Paused"
+                    paused -> "Paused  •  Record to resume"
                     preview.length() == 0 -> "No speech detected"
                     else -> "Review before inserting"
                 })
@@ -200,8 +250,8 @@ class VoiceKeyboard : InputMethodService() {
         run.start(setting(0,1,listOf(8,12,20)),setting(1,0,listOf(0,5,15,30,60,300)),
             setting(2,1,listOf(45,110,320)),ticks)
     }
-    private fun end(forPause:Boolean) {
-        pausing = forPause
+    private fun end() {
+        pausing = true
         busy = true
         session?.stop()
         render("Finishing…")
