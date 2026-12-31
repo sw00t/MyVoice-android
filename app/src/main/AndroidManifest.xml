@@ -1,7 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.myvoice.android" android:versionCode="2" android:versionName="0.2.0-alpha1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.myvoice.android" android:versionCode="3" android:versionName="0.2.0-alpha2">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-    <application android:label="MyVoice" android:allowBackup="false" android:extractNativeLibs="false"
+    <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="MyVoice" android:allowBackup="false" android:extractNativeLibs="false"
         android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true" android:excludeFromRecents="true">
             <intent-filter>

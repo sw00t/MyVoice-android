@@ -69,7 +69,7 @@ class MainActivity : Activity() {
             setOnClickListener { click() }
             root.addView(this,LinearLayout.LayoutParams(-1,-2))
         }
-        label("MYVOICE     /     0.2     •     OFFLINE",13f,mint)
+        label("MYVOICE     /     0.2 α2     •     OFFLINE",13f,mint)
         label("Long dictation",27f,Color.WHITE)
         label("Keep this screen open. Leaving clears your text.",15f,Color.LTGRAY)
         status = label("Import the Nano INT8 .onnx file to begin.",16f,mint)
@@ -113,13 +113,49 @@ class MainActivity : Activity() {
         }
         pause.visibility = View.GONE
         clear = button("Clear transcript") { output.text = ""; tail = "" }
+        val display = getSharedPreferences("display", MODE_PRIVATE)
+        val initialSize = display.getInt("transcript_sp",12).coerceIn(9,24)
         output = TextView(this).apply {
-            textSize = 20f
+            textSize = initialSize.toFloat()
             setTextColor(Color.WHITE)
             isSaveEnabled = false
             setPadding(0,gap/2,0,gap/2)
         }
         scroll = ScrollView(this).apply { addView(output) }
+        val sizeRow = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+        }
+        val sizeLabel = TextView(this).apply {
+            text = "Text  $initialSize sp"
+            textSize = 13f
+            setTextColor(mint)
+            minWidth = (88 * resources.displayMetrics.density).toInt()
+        }
+        val slider = SeekBar(this).apply {
+            min = 9
+            max = 24
+            progress = initialSize
+            isSaveEnabled = false
+            contentDescription = "Transcript text size in scaled pixels"
+            minimumHeight = (48 * resources.displayMetrics.density).toInt()
+            thumbTintList = android.content.res.ColorStateList.valueOf(mint)
+            progressTintList = thumbTintList
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar:SeekBar, value:Int, fromUser:Boolean) {
+                    val followEnd = !scroll.canScrollVertically(1)
+                    output.textSize = value.toFloat()
+                    sizeLabel.text = "Text  $value sp"
+                    if (followEnd) scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+                    if (fromUser) display.edit().putInt("transcript_sp",value).apply()
+                }
+                override fun onStartTrackingTouch(bar:SeekBar) {}
+                override fun onStopTrackingTouch(bar:SeekBar) {}
+            })
+        }
+        sizeRow.addView(sizeLabel)
+        sizeRow.addView(slider,LinearLayout.LayoutParams(0,-2,1f))
+        root.addView(sizeRow,LinearLayout.LayoutParams(-1,-2))
         root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         setContentView(root)
         if (model.exists()) initialize(null)

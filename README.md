@@ -1,13 +1,14 @@
-# MyVoice 0.2 alpha 1
+# MyVoice 0.2 alpha 2
 Offline Android inference trial for ARM64 devices. This is a foreground recorder with no fixed session timer. It does not replace a keyboard. Use non-sensitive test speech until the device and dependency reviews are complete.
 
 ## Upgrade and use
 
-Install over the supplied 0.1 alpha APK. The package and signer match. Leave your model in place. A self-signed build requires its own matching key. Keep the screen open and in portrait. Backgrounding, locking or rotating can discard all text. During active recording the app keeps the screen awake. Pause releases the microphone and allows the screen to sleep. Resume before locking. Finish or Stop drains queued audio. Starting another session clears the old text. Nothing is exported.
+Install over the supplied 0.2 alpha 1 APK. The package and signer match. Leave your model in place. A self-signed build requires its own matching key. Keep the screen open and in portrait. Backgrounding, locking or rotating can discard all text. During active recording the app keeps the screen awake. Pause releases the microphone and allows the screen to sleep. Resume before locking. Finish or Stop drains queued audio. Starting another session clears the old text. Nothing is exported.
 
 - Clip limit selects the maximum audio window, independent of session length. Choose 8, 12 (default) or 20 seconds. Results appear after a break in speech or a window fills and inference finishes.
 - Auto-stop defaults to Off. Other options end recording after 5, 15, 30, 60 or 300 seconds of quiet. Silence can still trigger transcription while listening continues.
-- Sensitivity controls the energy threshold. Try High for soft voices or Low for background noise. Controls are session settings only.
+- Sensitivity controls the energy threshold. Try High for soft voices or Low for background noise. Recording controls are session settings only.
+- The transcript size slider ranges from 9 to 24 sp, starting at 12 sp. The selected integer is saved privately across launches. No text is saved.
 - Try a minute of speech, 60 seconds of silence, then a second minute of speech. Test Pause and Resume separately. Check for missing or repeated words near boundaries, spurious speech during quiet, and a steadily growing pending count. The first release did not test continuous dictation.
 
 ## First run
@@ -31,7 +32,7 @@ The build uses Kotlin 2.1.20, D8 8.8.34 and direct SDK tools. First build retrie
 
 ## Checksums
 
-    22d969941a808400c0e26f17975326e00aa2b86690a842aed27239c202ca8ceb  MyVoice-0.2-alpha1.apk
+    7300c1a6e8620597e76d4513d1153e5527828ed3fd357db4708ea4980da71240  MyVoice-0.2-alpha2.apk
     74a9968c0c22901cf722f6ed9db641baa3e9023f4b00e04a88fee9fb99823524  cohere-transcribe-2-nano.int8.onnx
 
 Use shasum -a 256 on the Mac. A self-built APK signed with another key will differ.
