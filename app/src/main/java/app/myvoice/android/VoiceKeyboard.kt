@@ -21,6 +21,42 @@ class VoiceKeyboard : InputMethodService() {
     private lateinit var preview: TextView
     private lateinit var scroll: ScrollView
     private lateinit var record: Button
+    private lateinit var recordFace: android.graphics.drawable.GradientDrawable
+    private val countdown = InsertCountdown()
+    private val clock = object : Runnable {
+        override fun run() {
+            if (!countdown.active) return
+            if (!valid(ticket) || !isInputViewShown || !panel.isShown) { discard(); return }
+            val safe = ready && paused && !busy && session == null && preview.length()>0 &&
+                !record.isPressed && !clear.isPressed && !insert.isPressed &&
+                prefs.getBoolean("auto_insert",true)
+            when (val left = countdown.tick(ticket,android.os.SystemClock.elapsedRealtime(),safe)) {
+                -1 -> holdDraft()
+                0 -> commit()
+                else -> {
+                    insert.text = "Insert  ·  $left"
+                    insert.contentDescription = "Inserting in $left seconds. Tap to cancel."
+                    status.text = "Tap Insert to cancel"
+                    main.postDelayed(this,1000L)
+                }
+            }
+        }
+    }
+    private fun cancelTimer() {
+        main.removeCallbacks(clock)
+        countdown.cancel()
+        insert.text = "Insert"
+        insert.contentDescription = "Insert transcript"
+    }
+    private fun holdDraft() {
+        cancelTimer()
+        status.text = "Paused  •  Review draft"
+    }
+    override fun onUpdateSelection(oldSelStart:Int,oldSelEnd:Int,newSelStart:Int,newSelEnd:Int,
+                                   candidatesStart:Int,candidatesEnd:Int) {
+        super.onUpdateSelection(oldSelStart,oldSelEnd,newSelStart,newSelEnd,candidatesStart,candidatesEnd)
+        if (countdown.active && (oldSelStart != newSelStart || oldSelEnd != newSelEnd)) holdDraft()
+    }
     private lateinit var switcher: Button
     private lateinit var guide: TextView
     private lateinit var insert: Button
@@ -51,23 +87,39 @@ class VoiceKeyboard : InputMethodService() {
             gravity = Gravity.CENTER_VERTICAL
             panel.addView(this,LinearLayout.LayoutParams(-1,-2))
         }
-        fun key(parent:LinearLayout,title:String, height:Int, width:Int, fill:Int, ink:Int,
-                click:()->Unit) = Button(this).apply {
-            val circle = height == 74
-            val target = maxOf(49,height)
-            val pad = (dp(target)-dp(height))/2
+        fun key(parent:LinearLayout,title:String, heightDp:Int, widthDp:Int, fill:Int, ink:Int,
+                click:()->Unit) = object : Button(this@VoiceKeyboard) {
+                private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.WHITE
+                }
+                override fun onDraw(canvas:android.graphics.Canvas) {
+                    super.onDraw(canvas)
+                    if (this === record && session != null) {
+                        val x = this.width/2f
+                        val y = this.height/2f
+                        val u = resources.displayMetrics.density
+                        for (dx in listOf(-4f,4f)) {
+                            val cx = x+dx*u
+                            canvas.drawRoundRect(cx-2*u,y-7*u,cx+2*u,y+7*u,u,u,paint)
+                        }
+                    }
+                }
+            }.apply {
+            val center = widthDp == 74
+            val target = maxOf(49,heightDp)
+            val pad = (dp(target)-dp(heightDp))/2
             val face = android.graphics.drawable.GradientDrawable().apply {
-                shape = if (circle) android.graphics.drawable.GradientDrawable.OVAL
-                        else android.graphics.drawable.GradientDrawable.RECTANGLE
-                cornerRadius = dp(height)/2f
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = if (center) dp(8).toFloat() else dp(heightDp)/2f
                 setColor(fill)
             }
+            if (center) recordFace = face
             val ripple = android.graphics.drawable.RippleDrawable(
                 ColorStateList.valueOf(0x36FFFFFF),face,null)
             stateListAnimator = null
             elevation = 0f
             backgroundTintList = null
-            background = android.graphics.drawable.InsetDrawable(ripple,0,pad,0,dp(target)-dp(height)-pad)
+            background = android.graphics.drawable.InsetDrawable(ripple,0,pad,0,dp(target)-dp(heightDp)-pad)
             minWidth = 0
             minHeight = 0
             minimumWidth = 0
@@ -76,15 +128,15 @@ class VoiceKeyboard : InputMethodService() {
             gravity = Gravity.CENTER
             includeFontPadding = false
             text = title
-            textSize = if (circle) 15f else if (height==30) 12f else 14f
+            textSize = if (center) 15f else if (heightDp==30) 12f else 14f
             isAllCaps = false
             setSingleLine(true)
             setTextColor(ink)
             setTypeface(android.graphics.Typeface.create("sans-serif-medium",0))
             setOnClickListener { click() }
-            val params = if (width==0) LinearLayout.LayoutParams(0,dp(target),1f)
-                         else LinearLayout.LayoutParams(dp(width),dp(target))
-            if (circle) params.setMargins(dp(16),0,dp(16),0)
+            val params = if (widthDp==0) LinearLayout.LayoutParams(0,dp(target),1f)
+                         else LinearLayout.LayoutParams(dp(widthDp),dp(target))
+            if (center) params.setMargins(dp(16),0,dp(16),0)
             parent.addView(this,params)
         }
         val top = row()
@@ -132,20 +184,35 @@ class VoiceKeyboard : InputMethodService() {
             setTextColor(Color.rgb(141,148,150))
         }
         field.addView(guide,FrameLayout.LayoutParams(-1,-1))
-        panel.addView(field,LinearLayout.LayoutParams(-1,dp(100)))
+        panel.addView(field,LinearLayout.LayoutParams(-1,dp(125)))
         val bar = row().apply { setPadding(dp(6),dp(10),dp(6),dp(2)) }
         clear = key(bar,"Clear",25,0,Color.rgb(39,43,48),Color.WHITE) {
             clearDraft()
             render("Ready")
         }
-        record = key(bar,"Record",74,74,Color.rgb(211,36,57),Color.WHITE) {
+        record = key(bar,"Record",29,74,Color.rgb(211,36,57),Color.WHITE) {
             if (session != null) end() else start()
         }
-        insert = key(bar,"Insert",25,0,mint,Color.BLACK) { commit() }
+        insert = key(bar,"Insert",25,0,mint,Color.BLACK) {
+            if (countdown.active) holdDraft() else commit()
+        }
+        // Cancel on touch-down so a press spanning the deadline cannot commit on release.
+        var cancelling = false
+        insert.setOnTouchListener { _,event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                cancelling = countdown.active
+                if (cancelling) holdDraft()
+            }
+            val consume = cancelling
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL)
+                cancelling = false
+            consume
+        }
         render("MyVoice")
         return panel
     }
     private fun clearDraft() {
+        cancelTimer()
         preview.text = ""
         guide.visibility = View.VISIBLE
         paused = false
@@ -155,7 +222,9 @@ class VoiceKeyboard : InputMethodService() {
         status.text = message
         val ui = VoiceControls(session != null,busy,ready,paused,preview.length()>0)
         panel.keepScreenOn = ui.recording
-        record.text = ui.centerLabel
+        record.text = if (ui.recording) "" else ui.centerLabel
+        recordFace.setColor(if (ui.recording) Color.rgb(232,112,21) else Color.rgb(211,36,57))
+        record.invalidate()
         record.contentDescription = if (paused) "Resume recording" else ui.centerLabel
         record.isEnabled = ui.canRecord
         clear.isEnabled = ui.canClear
@@ -184,6 +253,8 @@ class VoiceKeyboard : InputMethodService() {
         super.onStartInputView(info,restarting)
         discard()
         if (!::panel.isInitialized) return
+        guide.text = if (prefs.getBoolean("auto_insert",true))
+            "Tap pause to insert after 3 seconds." else "Review here. Insert sends text to the active field."
         preview.textSize = TextScale.clamp(prefs.getInt("transcript_sp",TextScale.DEFAULT)).toFloat()
         val t = gate.begin(currentInputConnection,info?.inputType ?: 0)
         ticket = t
@@ -215,6 +286,7 @@ class VoiceKeyboard : InputMethodService() {
             render("Check microphone permission")
             return
         }
+        cancelTimer()
         fun setting(i:Int, fallback:Int, values:List<Int>) =
             values[prefs.getInt("option_$i",fallback).coerceIn(0,values.lastIndex)]
         paused = false
@@ -243,6 +315,9 @@ class VoiceKeyboard : InputMethodService() {
                     preview.length() == 0 -> "No speech detected"
                     else -> "Review before inserting"
                 })
+                countdown.arm(t,android.os.SystemClock.elapsedRealtime(),
+                    prefs.getBoolean("auto_insert",true),paused,preview.length()>0)
+                if (countdown.active) clock.run()
             } else discard()
         })
         session = run
@@ -257,6 +332,7 @@ class VoiceKeyboard : InputMethodService() {
         render("Finishing…")
     }
     private fun commit() {
+        cancelTimer()
         val c = currentInputConnection
         if (c == null || !gate.valid(ticket,c,type())) { discard(); return }
         if (!ready || session != null || preview.length()==0) return

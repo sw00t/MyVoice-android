@@ -1,9 +1,9 @@
-# MyVoice 0.3 alpha 3
+# MyVoice 0.3 alpha 4
 Offline Android inference trial for ARM64 devices. This is a foreground recorder with no fixed session timer. It includes a separate voice keyboard that can coexist with your regular keyboard. Use non-sensitive test speech until the device and dependency reviews are complete.
 
 ## Upgrade and use
 
-Install over the supplied 0.3 alpha 2 APK. The package and signer match. Leave your model in place. A self-signed build requires its own matching key. Keep the screen open and in portrait. Backgrounding, locking or rotating can discard all text. During active recording the app keeps the screen awake. Pause releases the microphone and allows the screen to sleep. Resume before locking. Finish or Stop drains queued audio. Starting another session clears the old text. Only Insert sends a draft to the focused editor.
+Install over the supplied 0.3 alpha 3 APK. The package and signer match. Leave your model in place. A self-signed build requires its own matching key. Keep the screen open and in portrait. Backgrounding, locking or rotating can discard all text. During active recording the app keeps the screen awake. Pause releases the microphone and allows the screen to sleep. Resume before locking. Finish or Stop drains queued audio. Starting another session clears the old text. Keyboard auto-insert is enabled by default. The standalone recorder never inserts text.
 
 - Clip limit selects the maximum audio window, independent of session length. Choose 8, 12 (default) or 20 seconds. Results appear after a break in speech or a window fills and inference finishes.
 - Auto-stop defaults to Off. Other options end recording after 5, 15, 30, 60 or 300 seconds of quiet. Silence can still trigger transcription while listening continues.
@@ -17,7 +17,7 @@ The offline label describes on-device transcription. It does not check connectiv
 
 1. Open MyVoice. Confirm Nano loads and the app has microphone permission. Tap Enable MyVoice and enable MyVoice in Android input settings. Keep your regular keyboard enabled. Android can warn about keyboard access. Only enable software you trust.
 2. Return to MyVoice, tap Choose keyboard and select MyVoice. Open an ordinary text field in a trusted offline editor. If the picker is missing, go to Settings → General management → Keyboard list and default → Default keyboard and select MyVoice. Wait for Ready. If a field is blocked, use Keyboards to return to your regular keyboard. This build is an independent IME and does not replace the mic button inside your regular keyboard.
-3. Tap Record, speak for at least 30 seconds, tap Pause, tap Record to resume, then Pause to review. Check that the destination stays blank until you choose Insert. Insert commits once at the current cursor and may replace selected text. The receiving app controls any storage or transmission. Use Clear to discard. There is no clipboard step or automatic Send.
+3. Tap Record and speak. Tap the orange pause icon. After processing, Insert counts down 3, 2, 1 and commits once to the current field. This may replace selected text. The receiving app controls storage and transmission. No clipboard or Send action. Tap the countdown to keep the draft for manual insertion, Record to resume or Clear to discard. Silence alone never triggers insertion. Disable Keyboard auto-insert after pause in MyVoice for manual mode.
 4. Start another draft. Switch to another field before insertion. The old draft should disappear and the mic should stop. The physical password-field test is deferred. MyVoice should block input where Android declares the password type. Mislabelled fields cannot be identified reliably.
 5. With the mic stopped and no draft, tap Keyboards for the previous keyboard (your regular keyboard if it was last). Hold Keyboards for the system picker. The picker is also the fallback if switching fails. Test the standalone recorder again. The app and keyboard share recording settings, text size and the local model, never drafts. Input restarts and hiding the keyboard can clear a draft. Review before Insert. Use only non-sensitive examples.
 
@@ -43,7 +43,7 @@ The build uses Kotlin 2.1.20, D8 8.8.34 and direct SDK tools. First build retrie
 
 ## Checksums
 
-    d2fee08d96a47bef5b2ab26fb9b2adb6377df934e46b6f989747e18873a4fd85  MyVoice-0.3-alpha3.apk
+    3f232406229cbcb28387fe6200d4c72633efe8722b625532185310a8f0948a16  MyVoice-0.3-alpha4.apk
     74a9968c0c22901cf722f6ed9db641baa3e9023f4b00e04a88fee9fb99823524  cohere-transcribe-2-nano.int8.onnx
 
 Use shasum -a 256 on the Mac. A self-built APK signed with another key will differ.

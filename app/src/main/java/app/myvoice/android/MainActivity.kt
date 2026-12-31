@@ -72,7 +72,7 @@ class MainActivity : Activity() {
                 parent.addView(this,LinearLayout.LayoutParams(0,-2,1f))
             }
         }
-        label("MYVOICE     /     0.3 α3     •     OFFLINE",13f,mint)
+        label("MYVOICE     /     0.3 α4     •     OFFLINE",13f,mint)
         val shortcuts = LinearLayout(this)
         root.addView(shortcuts,LinearLayout.LayoutParams(-1,-2))
         val setup = button("Enable MyVoice",shortcuts) {
@@ -111,6 +111,16 @@ class MainActivity : Activity() {
             },1)
         }
         val prefs = getSharedPreferences("display",MODE_PRIVATE)
+        root.addView(Switch(this).apply {
+            text = "Keyboard auto-insert after pause  •  3 s"
+            textSize = 14f
+            minHeight = (48 * resources.displayMetrics.density).toInt()
+            setTextColor(Color.LTGRAY)
+            isChecked = prefs.getBoolean("auto_insert",true)
+            setOnCheckedChangeListener { _,enabled ->
+                prefs.edit().putBoolean("auto_insert",enabled).apply()
+            }
+        },LinearLayout.LayoutParams(-1,-2))
         listOf(duration,silence,sensitivity).forEachIndexed { i, spinner ->
             val key = "option_$i"
             spinner.setSelection(prefs.getInt(key,spinner.selectedItemPosition).coerceIn(0,spinner.count-1))
