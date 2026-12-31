@@ -1,0 +1,8 @@
+.build/
+*.apk
+*.idsig
+*.onnx
+*.p12
+*.wav
+*.pcm
+.DS_Store
