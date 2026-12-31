@@ -9,19 +9,17 @@ import android.os.Bundle
 import android.view.*
 import android.widget.*
 import java.io.File
-import java.util.concurrent.Executors
+
 
 class MainActivity : Activity() {
-    private val worker = Executors.newSingleThreadExecutor()
+    private val worker = AudioCore.worker
     private val model by lazy { File(noBackupFilesDir,"nano.onnx") }
-    private var engine: Nano? = null // worker thread only
+    private var session: Recording? = null
     private lateinit var status: TextView
     private lateinit var output: TextView
     private lateinit var action: Button
     private lateinit var load: Button
     private var ready = false
-    private val recorder = Executors.newSingleThreadExecutor()
-    private val slots = java.util.concurrent.Semaphore(5)
     private lateinit var pause: Button
     private lateinit var clear: Button
     private lateinit var options: LinearLayout
@@ -34,12 +32,11 @@ class MainActivity : Activity() {
     private var paused = false
     private var pausing = false
     private var recording = false
-    @Volatile private var stop = false
-    @Volatile private var generation = 0
     private val permission = android.Manifest.permission.RECORD_AUDIO
 
     override fun onCreate(saved: Bundle?) {
         super.onCreate(saved)
+        AudioCore.attach()
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -69,8 +66,12 @@ class MainActivity : Activity() {
             setOnClickListener { click() }
             root.addView(this,LinearLayout.LayoutParams(-1,-2))
         }
-        label("MYVOICE     /     0.2 α2     •     OFFLINE",13f,mint)
-        label("Long dictation",27f,Color.WHITE)
+        label("MYVOICE     /     0.3 α1     •     OFFLINE",13f,mint)
+        val setup = button("Enable voice keyboard  ›") {
+            startActivity(Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS))
+        }
+        setup.setTextColor(mint)
+        setup.background = null
         label("Keep this screen open. Leaving clears your text.",15f,Color.LTGRAY)
         status = label("Import the Nano INT8 .onnx file to begin.",16f,mint)
         options = LinearLayout(this)
@@ -94,6 +95,17 @@ class MainActivity : Activity() {
                 addCategory(Intent.CATEGORY_OPENABLE)
                 putExtra(Intent.EXTRA_LOCAL_ONLY,true)
             },1)
+        }
+        val prefs = getSharedPreferences("display",MODE_PRIVATE)
+        listOf(duration,silence,sensitivity).forEachIndexed { i, spinner ->
+            val key = "option_$i"
+            spinner.setSelection(prefs.getInt(key,spinner.selectedItemPosition).coerceIn(0,spinner.count-1))
+            spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent:AdapterView<*>, v:View?, pos:Int, id:Long) {
+                    prefs.edit().putInt(key,pos).apply()
+                }
+                override fun onNothingSelected(parent:AdapterView<*>) {}
+            }
         }
         action = button("Record") {
             if (recording) {
@@ -186,12 +198,12 @@ class MainActivity : Activity() {
                         }
                         check(temp.renameTo(model))
                     } finally { temp.delete() }
-                } else model.inputStream().use { Model.verify(it) }
+                }
                 message = "Could not initialize Nano on this device."
-                engine = Nano(model.absolutePath)
+                AudioCore.prepare(model)
                 message = "Ready  •  Nano INT8"
             } catch (_: Exception) { /* No audio, paths or exceptions in logs. */ }
-            val ok = engine != null
+            val ok = AudioCore.engine != null
             runOnUiThread {
                 ready = ok
                 status.text = message
@@ -204,7 +216,7 @@ class MainActivity : Activity() {
 
     private fun end(forPause:Boolean) {
         pausing = forPause
-        stop = true
+        session?.stop()
         action.isEnabled = false
         pause.isEnabled = false
         status.text = "Finishing queued speech…"
@@ -215,7 +227,6 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(permission),2)
             return
         }
-        val epoch = generation
         val seconds = listOf(8,12,20)[duration.selectedItemPosition]
         val timeout = listOf(0,5,15,30,60,300)[silence.selectedItemPosition]
         val level = listOf(45,110,320)[sensitivity.selectedItemPosition]
@@ -228,7 +239,6 @@ class MainActivity : Activity() {
         paused = false
         pausing = false
         recording = true
-        stop = false
         options.visibility = View.GONE
         clear.visibility = View.GONE
         pause.visibility = View.VISIBLE
@@ -237,101 +247,32 @@ class MainActivity : Activity() {
         action.text = "Stop"
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         status.text = "Listening…"
-        val problem = java.util.concurrent.atomic.AtomicReference<String?>(null)
-        recorder.execute {
-            var ticks = offset
-            var auto = false
-            val frame = ShortArray(Segments.FRAME)
-            val stream = Segments(seconds,timeout,level) { pcm,overlap ->
-                if (!slots.tryAcquire()) {
-                    pcm.fill(0)
-                    problem.set("Processing fell behind. Last clip lost.")
-                } else worker.execute {
-                    try {
-                        if (epoch == generation) {
-                            val words = engine!!.transcribe(pcm,pcm.size)
-                            runOnUiThread {
-                                if (epoch == generation) {
-                                    val more = novel(tail,words,overlap)
-                                    if (more.isNotBlank()) {
-                                        if (output.length() > 0) output.append(" ")
-                                        output.append(more)
-                                        tail = (tail+" "+more).takeLast(300)
-                                        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-                                    }
-                                }
-                            }
-                        }
-                    } catch (_:Exception) {
-                        problem.set("Clip failed. Transcript incomplete.")
-                    } finally { pcm.fill(0); slots.release() }
-                }
+        session = Recording({ words,overlap ->
+            val more = novel(tail,words,overlap)
+            if (more.isNotBlank()) {
+                if (output.length() > 0) output.append(" ")
+                output.append(more)
+                tail = (tail+" "+more).takeLast(300)
+                scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
             }
-            try {
-                if (epoch != generation || stop) return@execute
-                val mono = AudioFormat.CHANNEL_IN_MONO
-                val fmt = AudioFormat.ENCODING_PCM_16BIT
-                val mic = AudioRecord(MediaRecorder.AudioSource.MIC,16000,mono,fmt,
-                    maxOf(16384,AudioRecord.getMinBufferSize(16000,mono,fmt)*2))
-                try {
-                    if (epoch != generation || stop) return@execute
-                    mic.startRecording()
-                    check(mic.recordingState == AudioRecord.RECORDSTATE_RECORDING)
-                    while (!stop && epoch == generation && problem.get() == null) {
-                        var pos = 0
-                        while (pos < frame.size) {
-                            val n = mic.read(frame,pos,frame.size-pos)
-                            check(n > 0)
-                            pos += n
-                        }
-                        ticks++
-                        auto = stream.accept(frame)
-                        if (auto) break
-                        if (ticks % 20 == 0L) {
-                            val sec = ticks/20
-                            val pending = 5-slots.availablePermits()
-                            runOnUiThread {
-                                if (epoch == generation && !stop)
-                                    status.text = "Listening  •  $sec s  •  $pending pending"
-                            }
-                        }
-                    }
-                } finally {
-                    try { if (mic.recordingState == AudioRecord.RECORDSTATE_RECORDING) mic.stop() }
-                    finally { mic.release() }
-                }
-            } catch (_:Exception) {
-                problem.set("Microphone interrupted. Check access.")
-            } finally {
-                frame.fill(0)
-                if (epoch == generation) {
-                    runOnUiThread {
-                        if (epoch == generation) {
-                            action.isEnabled = false
-                            pause.isEnabled = false
-                            status.text = "Finishing queued speech…"
-                        }
-                    }
-                    if (problem.get() == null) stream.finish()
-                }
-                stream.wipe()
-                worker.execute {
-                    runOnUiThread {
-                        if (epoch == generation) {
-                            elapsed = ticks
-                            paused = pausing && problem.get() == null && !auto
-                            resetControls()
-                            val state = when {
-                                paused -> "Paused"
-                                auto -> "Silence limit reached"
-                                else -> "Finished"
-                            }
-                            status.text = problem.get() ?: "$state  •  ${ticks/20} s"
-                        }
-                    }
-                }
+        }, { sec,pending ->
+            status.text = "Listening  •  $sec s  •  $pending pending"
+        }, {
+            action.isEnabled = false
+            pause.isEnabled = false
+            status.text = "Finishing queued speech…"
+        }, { ticks,auto,error ->
+            session = null
+            elapsed = ticks
+            paused = pausing && error == null && !auto
+            resetControls()
+            val state = when {
+                paused -> "Paused"
+                auto -> "Silence limit reached"
+                else -> "Finished"
             }
-        }
+            status.text = error ?: "$state  •  ${ticks/20} s"
+        }).also { it.start(seconds,timeout,level,offset) }
     }
 
     private fun resetControls() {
@@ -347,8 +288,8 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
-        generation++
-        stop = true
+        session?.cancel()
+        session = null
         paused = false
         output.text = ""
         tail = ""
@@ -360,11 +301,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        recorder.execute {
-            worker.execute { engine?.close() }
-            worker.shutdown()
-        }
-        recorder.shutdown()
+        AudioCore.detach()
         super.onDestroy()
     }
 }

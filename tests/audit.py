@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess, zipfile, re
 root=Path(__file__).resolve().parents[1]
-apk=root/'MyVoice-0.2-alpha2.apk'
+apk=root/'MyVoice-0.3-alpha1.apk'
 subprocess.run(['apksigner','verify',str(apk)],check=True)
 perms=subprocess.check_output(['aapt','dump','permissions',str(apk)],text=True)
 assert [x for x in perms.splitlines() if 'permission' in x]==["uses-permission: name='android.permission.RECORD_AUDIO'"]
@@ -13,3 +13,11 @@ with zipfile.ZipFile(apk) as z:
 for f in (root/'app').rglob('*.kt'):
     assert not re.search(r'android.util.Log|ClipboardManager|Settings.Secure|Build.SERIAL|java.net\.|AdvertisingId|MediaStore|WebView|Firebase|TelephonyManager',f.read_text()),f
 print('PASS signature, permission allowlist, native library names, basic source checks')
+manifest=subprocess.check_output(['aapt','dump','xmltree',str(apk),'AndroidManifest.xml'],text=True)
+assert 'android.permission.BIND_INPUT_METHOD' in manifest and 'android.view.InputMethod' in manifest
+method=subprocess.check_output(['aapt','dump','xmltree',str(apk),'res/xml/method.xml'],text=True)
+assert 'imeSubtypeMode' in method and '"voice"' in method
+source='\n'.join(p.read_text() for p in (root/'app').rglob('*.kt'))
+assert source.count('.commitText(')==1
+assert not re.search(r'getTextBeforeCursor|getTextAfterCursor|getSelectedText|getSurroundingText|getExtractedText|performEditorAction|sendKeyEvent|setComposingText',source)
+print('PASS keyboard registration, single commit site, editor access checks')

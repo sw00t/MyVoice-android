@@ -1,0 +1,6 @@
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="app.myvoice.android.MainActivity"
+    android:supportsSwitchingToNextInputMethod="true">
+    <subtype android:imeSubtypeMode="voice" android:imeSubtypeLocale="en_US"
+        android:languageTag="en-US" android:label="@string/voice" />
+</input-method>

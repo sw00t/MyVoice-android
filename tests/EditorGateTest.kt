@@ -1,0 +1,21 @@
+import app.myvoice.android.EditorGate
+fun main() {
+    val g = EditorGate()
+    val a = Any()
+    val b = Any()
+    val first = g.begin(a,1)
+    check(g.valid(first,a,1))
+    check(!g.valid(first,b,1))
+    check(!g.valid(first,null,1))
+    check(!g.valid(first,a,0x81))
+    val second = g.begin(a,1)
+    check(!g.valid(first,a,1))
+    check(g.valid(second,a,1))
+    g.reset()
+    check(!g.valid(second,a,1))
+    for (x in listOf(0,2,3,4,0x81,0x91,0xe1,0x12,0x80081))
+        check(!g.valid(g.begin(a,x),a,x))
+    for (x in listOf(1,0x20001,0x21,0x80001))
+        check(g.valid(g.begin(b,x),b,x))
+    println("PASS connection changes, restarts, cancellation, password and non-text restrictions")
+}
