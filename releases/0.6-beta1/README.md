@@ -18,7 +18,7 @@ apksigner verify --print-certs MyVoice-0.6-beta1.apk
 
 ## Build from source
 
-Use JDK 21, Android SDK platform 35, Build Tools 35.0.0, Python 3, curl, zip, unzip and shasum. Set ANDROID_HOME to the SDK directory. The first build downloads pinned dependencies. These commands build an unsigned APK for inspection.
+Check out the [Beta 1 source](https://github.com/sw00t/MyVoice/tree/v0.6-beta1) before following these instructions. Use JDK 21, Android SDK platform 35, Build Tools 35.0.0, Python 3, curl, zip, unzip and shasum. Set ANDROID_HOME to the SDK directory. The first build downloads pinned dependencies. These commands build an unsigned APK for inspection.
 
 ```sh
 export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
@@ -34,7 +34,7 @@ The optional speech tests require ffmpeg and the pinned model at `.build/nano.on
 
 For a signed build, unset `UNSIGNED` and restore the original `.build/dev.p12` and `.build/keypass` before running the build and audit. Keep recovery material outside the repository.
 
-The [macOS signing script](releases/0.6-beta1/sign.sh) applies only to the original unsigned Beta 1 binary with SHA-256 `d479bc319b7eeaeb59acc0261a27d8de7a086d757c4ecc91e22165d325d2fc03`. Run it beside that file with the private key path first and extracted recovery directory second.
+The [macOS signing script](sign.sh) applies only to the original unsigned Beta 1 binary with SHA-256 `d479bc319b7eeaeb59acc0261a27d8de7a086d757c4ecc91e22165d325d2fc03`. Run it beside that file with the private key path first and extracted recovery directory second.
 
 ```sh
 bash sign.sh "/absolute/path/to/recovery.pem" "/absolute/path/to/recovery-kit"

@@ -1,6 +1,6 @@
 # MyVoice 0.6 Beta 2
 
-[Android releases](https://github.com/sw00t/MyVoice/releases) · [Setup and FUTO Keyboard](README.md#use-with-futo-keyboard)
+[Android releases](https://github.com/sw00t/MyVoice/releases) · [Setup and FUTO Keyboard](../../README.md#use-with-futo-keyboard)
 
 ## Automatic transcribed text insertion and return
 
@@ -23,4 +23,6 @@ apksigner verify --print-certs MyVoice-0.6-beta2.apk
 - Signing certificate SHA-256 `863baa869f9afd606762c44f02847ad56ea58af750bdb71407c886406f1a80b8`
 - Android package `app.myvoice.android.preview` · version code 15
 
-The signed package passed the repository audit. All unsigned build entries matched the signed package byte for byte. Five device checks passed with FUTO Keyboard. [Build and test instructions](BETA-0.6.md#build-from-source)
+The signed package passed the repository audit. All unsigned build entries matched the signed package byte for byte. Five device checks passed with FUTO Keyboard. [Build and test instructions](../0.6-beta1/README.md#build-from-source)
+
+[Local signing script for this build](sign.sh)

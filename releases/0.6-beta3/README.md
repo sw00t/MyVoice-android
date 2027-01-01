@@ -23,3 +23,5 @@ Paragraph formatting runs on the existing transcript tail of at most 300 charact
 Before a stable release, verify the signed package and run a sustained on-device dictation session. Check peak memory, battery drain, time to finish queued speech, interruptions, draft disposal and whether any clips are lost. The automated audit is limited to selected checks and does not certify all native dependency behavior.
 
 Unsigned APK SHA-256 `1ce2cdeb3b5de20cd2c46691e95179ab3d556b9ebe8760d16064b7c33f03dc8e`
+
+[Local signing script for this build](sign.sh)

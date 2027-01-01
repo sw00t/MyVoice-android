@@ -12,6 +12,8 @@ Set **New paragraph after silence** to 3 seconds, enable **Only break after sent
 2. Finish a sentence, wait four seconds, then begin another. A sentence ending with a single period, question mark or exclamation mark should produce one paragraph break.
 3. Repeat through FUTO Keyboard. Check that a spoken pause leaves the draft open. Tap the pause button and check the countdown, insertion and return.
 
-See the [initial paragraph tests and review](BETA-0.6-3.md) for the original option and its limitations.
+See the [initial paragraph tests and review](../0.6-beta3/README.md) for the original option and its limitations.
 
 Unsigned APK SHA-256 `e23e8811c6a50ffb2bb1b6382273ead9cb8b5a04798cf4ecbe411702b6c786d5`
+
+[Local signing script for this build](sign.sh)
