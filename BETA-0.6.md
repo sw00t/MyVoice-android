@@ -1,43 +1,45 @@
 # MyVoice 0.6 Beta 1
 
-**Device validation passed.** The tester confirmed local signing, installation and successful device tests. This is the current Android development baseline.
+[Download the signed Android APK](https://github.com/sw00t/MyVoice/releases/download/v0.6-beta1/MyVoice-0.6-beta1.apk) · [Release notes](https://github.com/sw00t/MyVoice/releases/tag/v0.6-beta1)
 
-The app and keyboard now display **MyVoice**. Android still uses `app.myvoice.android.preview` with version code 14. Installing the correctly signed APK over Preview keeps the model and settings. The original app.myvoice.android installation is separate. Check the version in the header if both icons appear.
+The signed update passed device testing. Install it over MyVoice Preview to retain the model and settings. Android uses `app.myvoice.android.preview` and version code 14. The original `app.myvoice.android` installation remains separate.
 
-## Sign the supplied build on macOS
+## Verify the APK
 
-1. Extract MyVoice-Beta1.zip to Downloads. Leave the verified MyVoice-Recovery-Kit folder or ZIP in Downloads and the private recovery key at ~/MyVoice-Recovery/recovery.pem.
-2. With Java 21 and the same OpenSSL used for recovery verification, run the following in Terminal.
-
-```sh
-cd ~/Downloads/MyVoice-Beta1
-bash sign.sh
-```
-
-The script checks the input APK and Android signing tool hashes. If Android Build Tools 35.0.0 is missing, it fetches the official Google tools archive first. The signing password passes through a local pipe. A matching certificate is required before the script releases **MyVoice-0.6-beta1.apk**. Transfer that file to Android and choose Update. The unsigned file cannot be installed.
-
-For custom paths, pass the private key file first and the extracted recovery kit directory second. Use absolute paths. The directory must contain `dev.p12` and `password.oaep`.
+Run these commands in the download directory. The second command requires Android SDK Build Tools.
 
 ```sh
-bash sign.sh "$HOME/MyVoice-Recovery/recovery.pem" "$HOME/Downloads/MyVoice-Recovery-Kit"
+shasum -a 256 MyVoice-0.6-beta1.apk
+apksigner verify --print-certs MyVoice-0.6-beta1.apk
 ```
 
-The [Beta 1 signing script](releases/0.6-beta1/sign.sh) runs beside the supplied unsigned APK. Keep the private key, recovery kit and passwords outside the repository.
+- Published APK SHA-256 `9cfa8084db724b22bdfb2c7b2c4e87c2ab14cafa859572769ac9ad4a91353442`
+- Signing certificate SHA-256 `863baa869f9afd606762c44f02847ad56ea58af750bdb71407c886406f1a80b8`
 
 ## Build from source
 
-Set ANDROID_HOME and add its build-tools/35.0.0 directory to PATH. Use JDK 21 and Android platform 35. For unsigned QA run `export UNSIGNED=1` before the commands below. For signed builds use the recovery instructions to restore .build/dev.p12 and .build/keypass and leave UNSIGNED unset. The downloaded signing script is pinned to the supplied binary. Use build.sh directly for independent builds.
+Use JDK 21, Android SDK platform 35, Build Tools 35.0.0, Python 3, curl, zip, unzip and shasum. Set ANDROID_HOME to the SDK directory. The first build downloads pinned dependencies. These commands build an unsigned APK for inspection.
 
 ```sh
+export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+export UNSIGNED=1
 bash build.sh
 python3 tests/audit.py
 bash tests/keyboard.sh
 ```
 
-- Expected signing certificate SHA-256 `863baa869f9afd606762c44f02847ad56ea58af750bdb71407c886406f1a80b8`
-- Supplied unsigned APK SHA-256 `d479bc319b7eeaeb59acc0261a27d8de7a086d757c4ecc91e22165d325d2fc03`
+The optional speech tests require ffmpeg and the pinned model at `.build/nano.onnx`. Run `bash tests/smoke.sh` before `bash tests/segments.sh`. The smoke test downloads public test data and JVM dependencies.
 
-## Follow-up
+### Maintainer signing
 
-Paragraph spacing after silence needs further tuning. The existing Off, 2, 3 and 5 second choices and the transcription engine are unchanged.
+For a signed build, unset `UNSIGNED` and restore the original `.build/dev.p12` and `.build/keypass` before running the build and audit. Keep recovery material outside the repository.
 
+The [macOS signing script](releases/0.6-beta1/sign.sh) applies only to the original unsigned Beta 1 binary with SHA-256 `d479bc319b7eeaeb59acc0261a27d8de7a086d757c4ecc91e22165d325d2fc03`. Run it beside that file with the private key path first and extracted recovery directory second.
+
+```sh
+bash sign.sh "/absolute/path/to/recovery.pem" "/absolute/path/to/recovery-kit"
+```
+
+## Known limitation
+
+Paragraph breaks can need adjustment in noisy settings. Choose Off, 2, 3 or 5 seconds in the recorder.

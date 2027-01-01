@@ -2,7 +2,9 @@
 
 | Version | Build date | Time (PST) | Status |
 |---|---|---|---|
-| 0.6 Beta 1 | 2026-12-31 | 14:44:07 | [Signed locally, installed and tested](../BETA-0.6.md) |
+| 0.6 Beta 1 | 2026-12-31 | 14:44:07 | [Download signed APK](https://github.com/sw00t/MyVoice/releases/download/v0.6-beta1/MyVoice-0.6-beta1.apk) · [Verify](../BETA-0.6.md#verify-the-apk) |
+
+Previous development notes are preserved in the [0.5 Alpha 3](https://github.com/sw00t/MyVoice/blob/6dfdedd6aa90cc8171624dc2e77c7389698e14a4/ALPHA-0.5.md) and [0.4 Alpha 2](https://github.com/sw00t/MyVoice/blob/92a7bdf859f3e416f65755c5ae405ce913ab1900/ALPHA-0.4.md) snapshots.
 
 ## Original package archive
 
@@ -23,7 +25,7 @@ Build times come from the original signed APK files and use Pacific Standard Tim
 | v0.2-alpha1 | 2026-12-31 | 09:22:10 | Long-form dictation, pause and resume | [Browse](https://github.com/sw00t/MyVoice/tree/4c75c3e905c209acdc71809208d93ef7dbb46e7d) · [ZIP](https://github.com/sw00t/MyVoice/archive/4c75c3e905c209acdc71809208d93ef7dbb46e7d.zip) |
 | v0.1-alpha1 | 2026-12-31 | 08:57:00 | Offline transcription and local model verification | [Browse](https://github.com/sw00t/MyVoice/tree/93a4690e5f6411cdb62fa2c50b0014efa3c682c8) · [ZIP](https://github.com/sw00t/MyVoice/archive/93a4690e5f6411cdb62fa2c50b0014efa3c682c8.zip) |
 
-## Verify the downloads
+## Verify the original archive
 
 On macOS, run these commands in the download directory. Each APK should report `OK`.
 

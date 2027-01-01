@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.media.*
 import android.os.Bundle
 import android.view.*
 import android.widget.*
@@ -176,8 +175,7 @@ class MainActivity : Activity() {
         action.backgroundTintList = android.content.res.ColorStateList.valueOf(mint)
         action.setTextColor(Color.BLACK)
         action.isEnabled = false
-        val display = getSharedPreferences("display", MODE_PRIVATE)
-        val initialSize = TextScale.clamp(display.getInt("transcript_sp",TextScale.DEFAULT))
+        val initialSize = TextScale.clamp(prefs.getInt("transcript_sp",TextScale.DEFAULT))
         output = TextView(this).apply {
             textSize = initialSize.toFloat()
             setTextColor(Color.WHITE)
@@ -210,7 +208,7 @@ class MainActivity : Activity() {
                     output.textSize = value.toFloat()
                     sizeLabel.text = "Text  $value sp"
                     if (followEnd) scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-                    if (fromUser) display.edit().putInt("transcript_sp",value).apply()
+                    if (fromUser) prefs.edit().putInt("transcript_sp",value).apply()
                 }
                 override fun onStartTrackingTouch(bar:SeekBar) {}
                 override fun onStopTrackingTouch(bar:SeekBar) {}

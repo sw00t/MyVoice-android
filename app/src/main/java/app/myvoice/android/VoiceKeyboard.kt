@@ -212,7 +212,6 @@ class VoiceKeyboard : InputMethodService() {
         scroll = ScrollView(this).apply { addView(preview) }
         field.addView(scroll,FrameLayout.LayoutParams(-1,-1))
         guide = TextView(this).apply {
-            text = "Review here. Insert sends text to the active field."
             textSize = 13f
             gravity = Gravity.CENTER
             setPadding(dp(18),0,dp(18),0)
@@ -275,6 +274,7 @@ class VoiceKeyboard : InputMethodService() {
             consume
         }
         render("MyVoice")
+        showSizes(false)
         return panel
     }
     private fun showSizes(open:Boolean) {

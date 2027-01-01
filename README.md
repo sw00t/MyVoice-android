@@ -2,23 +2,25 @@
 
 Offline dictation for Android. Record a long note or switch to the voice keyboard to dictate into a text field.
 
-**0.6 Beta 1** · Installed and tested on Android · [Build and upgrade notes](BETA-0.6.md)
+**[Download MyVoice 0.6 Beta 1](https://github.com/sw00t/MyVoice/releases/download/v0.6-beta1/MyVoice-0.6-beta1.apk)** · [Verify the APK](BETA-0.6.md#verify-the-apk) · [Release history](releases/README.md)
 
 **Core components** · [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) · [INT8 ONNX model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8) · ONNX Runtime 1.22.0 · Kotlin 2.1.20 · Android AudioRecord and InputMethodService
 
 <table>
-<tr><th width="45%">Recorder</th><th width="55%">Voice keyboard</th></tr>
+<tr><th width="50%">Recorder</th><th width="50%">Voice keyboard</th></tr>
 <tr><td><img src="docs/screenshots/recorder.png" width="100%" alt="Recorder with an example note and adjustable text size"></td>
-<td><img src="docs/screenshots/listening.png" width="100%" alt="Listening with a live draft and orange pause key"><br><br><img src="docs/screenshots/countdown.png" width="100%" alt="Paused draft with three seconds left to cancel insertion"></td></tr>
+<td><img src="docs/screenshots/listening.png" width="100%" alt="Listening with a live draft and orange pause key"><br><br><img src="docs/screenshots/countdown.png" width="100%" alt="Paused draft with three seconds left to cancel insertion"><br><br><img src="docs/screenshots/size.png" width="100%" alt="Keyboard text-size slider set to 14 sp"></td></tr>
 </table>
 
 *Android views rendered in Robolectric with sample text.*
 
 ## Get started
 
-1. On an ARM64 device running Android 11 or later, install the signed **MyVoice-0.6-beta1.apk** from the [local signing process](BETA-0.6.md). Download the [Nano model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8/resolve/main/cohere-transcribe-2-nano.int8.onnx). Allow 1.3 GB of free space for setup.
+1. On an ARM64 device running Android 11 or later, install the [signed APK](https://github.com/sw00t/MyVoice/releases/download/v0.6-beta1/MyVoice-0.6-beta1.apk). Download the [Nano model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8/resolve/main/cohere-transcribe-2-nano.int8.onnx). Allow 1.3 GB of free space for setup.
 2. Open MyVoice, tap **Import local model**, select the ONNX file and grant microphone access when prompted. Tap **Record** to begin. Keep the recorder open to retain your text.
 3. For dictation in other apps, tap **Enable MyVoice**, then **Choose keyboard**. Tap the orange pause key to finish. **Insert** counts down for three seconds. Tap it to cancel, or disable auto-insert in MyVoice.
+
+Tap **Aa** to adjust the keyboard transcript from 6 to 16 sp. Tap the keyboard icon to switch back or hold it to choose a keyboard. **New paragraph after silence** applies to both views and defaults to Off.
 
 ## Transcription accuracy
 
@@ -62,20 +64,9 @@ The accuracy sample covers 73 LibriSpeech speakers, one clip per speaker. Nano m
 
 ### Package and build verification
 
-[APK checksums and signer](releases/README.md#verify-the-downloads) · [Dependency checksums](dependencies.sha256)
+[Verify the signed release](BETA-0.6.md#verify-the-apk) · [Build and run the checks](BETA-0.6.md#build-from-source) · [Dependency checksums](dependencies.sha256)
 
-For a source build, use JDK 21, Android SDK 35, Build Tools 35.0.0 and Python 3. Set `ANDROID_HOME` to the SDK directory. The build uses curl, zip, unzip, shasum and OpenSSL. It retrieves [pinned dependencies](dependencies.sha256) on first use. For a signed build, restore the original signing files in `.build/` first. For unsigned verification set `export UNSIGNED=1` before building and auditing.
-
-```sh
-export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
-bash build.sh
-python3 tests/audit.py
-bash tests/keyboard.sh
-```
-
-Signed APK checks cover signature validity, declared permissions, native library names, input method registration and selected source patterns. Host tests exercise editor changes, password flags, countdown cancellation, duplicate insertion prevention and an hour of simulated audio segmentation.
-
-**Open checks.** Native library internals, network and filesystem behavior on hardware, password-field handling on a physical device and sustained battery use still need independent verification. Use non-sensitive test speech.
+The APK audit checks microphone permission, registered components, native library names and selected source patterns. Signed builds also check the certificate. Host tests cover field changes, password flags, countdown cancellation, text sizing, paragraph breaks and an hour of simulated segmentation. These checks do not inspect every native code path.
 
 <details>
 <summary>Accuracy method and reproduction</summary>

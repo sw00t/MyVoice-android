@@ -10,3 +10,10 @@ keypass
 *.pem
 *.jks
 *.keystore
+
+# Local recovery material
+MyVoice-Recovery*/
+MyVoice-Recovery*.zip
+password.oaep
+*.key
+.env
