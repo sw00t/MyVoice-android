@@ -1,6 +1,6 @@
 # MyVoice 0.6 Beta 1
 
-[Download the signed Android APK](https://github.com/sw00t/MyVoice/releases/download/v0.6-beta1/MyVoice-0.6-beta1.apk) · [Release notes](https://github.com/sw00t/MyVoice/releases/tag/v0.6-beta1)
+[Download the signed Android APK](https://github.com/sw00t/MyVoice-android/releases/download/v0.6-beta1/MyVoice-0.6-beta1.apk) · [Release notes](https://github.com/sw00t/MyVoice-android/releases/tag/v0.6-beta1)
 
 The signed update passed device testing. Install it over MyVoice Preview to retain the model and settings. Android uses `app.myvoice.android.preview` and version code 14. The original `app.myvoice.android` installation remains separate.
 
@@ -18,7 +18,7 @@ apksigner verify --print-certs MyVoice-0.6-beta1.apk
 
 ## Build from source
 
-Check out the [Beta 1 source](https://github.com/sw00t/MyVoice/tree/v0.6-beta1) before following these instructions. Use JDK 21, Android SDK platform 35, Build Tools 35.0.0, Python 3, curl, zip, unzip and shasum. Set ANDROID_HOME to the SDK directory. The first build downloads pinned dependencies. These commands build an unsigned APK for inspection.
+Check out the [Beta 1 source](https://github.com/sw00t/MyVoice-android/tree/v0.6-beta1) before following these instructions. Use JDK 21, Android SDK platform 35, Build Tools 35.0.0, Python 3, curl, zip, unzip and shasum. Set ANDROID_HOME to the SDK directory. The first build downloads pinned dependencies. These commands build an unsigned APK for inspection.
 
 ```sh
 export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"

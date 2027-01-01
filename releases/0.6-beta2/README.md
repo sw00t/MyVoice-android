@@ -1,6 +1,6 @@
 # MyVoice 0.6 Beta 2
 
-[Android releases](https://github.com/sw00t/MyVoice/releases) · [Setup and FUTO Keyboard](../../README.md#use-with-futo-keyboard)
+[Android releases](https://github.com/sw00t/MyVoice-android/releases) · [Setup and FUTO Keyboard](../../README.md#use-with-futo-keyboard)
 
 ## Automatic transcribed text insertion and return
 

@@ -1,6 +1,6 @@
 # MyVoice 1.0.0 for Android
 
-[Download MyVoice-1.0.0.apk](https://github.com/sw00t/MyVoice/releases/download/v1.0.0/MyVoice-1.0.0.apk) · [Release notes](https://github.com/sw00t/MyVoice/releases/tag/v1.0.0) · [Setup and FUTO Keyboard](../../README.md#use-with-futo-keyboard)
+[Download MyVoice-1.0.0.apk](https://github.com/sw00t/MyVoice-android/releases/download/v1.0.0/MyVoice-1.0.0.apk) · [Release notes](https://github.com/sw00t/MyVoice-android/releases/tag/v1.0.0) · [Setup and FUTO Keyboard](../../README.md#use-with-futo-keyboard)
 
 Install the signed APK on Android 11 or later (ARM64). For a first installation, [download the speech model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8/resolve/main/cohere-transcribe-2-nano.int8.onnx) separately. To retain settings and the imported model, update the existing preview or beta installation in place. Android package `app.myvoice.android.preview`, version code 18. The original prototype package is separate.
 
@@ -24,7 +24,7 @@ Check that signature verification succeeds and both SHA-256 values match.
 - Signed APK (19,174,668 bytes) `8b5e3d5d01322f4583f93ebda6733036d0380c5fb7718e3afb48312209ecfcd0`
 - Signing certificate `863baa869f9afd606762c44f02847ad56ea58af750bdb71407c886406f1a80b8`
 
-The signed APK matched the digest published by GitHub. All 14 entries from the audited unsigned build matched byte for byte. The release tag points to [the tested source](https://github.com/sw00t/MyVoice/tree/v1.0.0).
+The signed APK matched the digest published by GitHub. All 14 entries from the audited unsigned build matched byte for byte. The release tag points to [the tested source](https://github.com/sw00t/MyVoice-android/tree/v1.0.0).
 
 ## Device checks
 

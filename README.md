@@ -2,7 +2,7 @@
 
 Dictate offline on Android with the standalone recorder or pair MyVoice with **FUTO Keyboard**. Tap FUTO’s microphone, then **Record** in MyVoice. When you finish, MyVoice can insert the transcript into your app and bring FUTO back.
 
-**[Download MyVoice 1.0.0 for Android](https://github.com/sw00t/MyVoice/releases/download/v1.0.0/MyVoice-1.0.0.apk)** · [1.0.0 verification and audit](releases/1.0.0/README.md) · [Release history](releases/README.md)
+**[Download MyVoice 1.0.0 for Android](https://github.com/sw00t/MyVoice-android/releases/download/v1.0.0/MyVoice-1.0.0.apk)** · [1.0.0 verification and audit](releases/1.0.0/README.md) · [Release history](releases/README.md)
 
 **Core components** · [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) · [INT8 ONNX model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8) · ONNX Runtime 1.22.0 · Kotlin 2.1.20 · Android AudioRecord and InputMethodService
 
