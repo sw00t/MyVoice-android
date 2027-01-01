@@ -77,6 +77,10 @@ class VoiceKeyboard : InputMethodService() {
     private fun dp(n:Int) = (resources.displayMetrics.density*n).toInt()
     private fun type() = currentInputEditorInfo?.inputType ?: 0
     private fun valid(t:Long) = gate.valid(t,currentInputConnection,type())
+    private fun previousKeyboard() = try {
+        switchToPreviousInputMethod()
+    } catch (_:RuntimeException) { false }
+
     override fun onEvaluateFullscreenMode() = false
     override fun onCreateInputView(): View {
         discard()
@@ -174,8 +178,7 @@ class VoiceKeyboard : InputMethodService() {
             setImageResource(KEYBOARD_ART)
             contentDescription = "Previous keyboard. Hold for keyboard list."
             setOnClickListener {
-                val switched = try { switchToPreviousInputMethod() } catch (_:RuntimeException) { false }
-                if (!switched) picker()
+                if (!previousKeyboard()) picker()
             }
             setOnLongClickListener { picker(); true }
             top.addView(this,LinearLayout.LayoutParams(dp(58),dp(49)))
@@ -418,8 +421,11 @@ class VoiceKeyboard : InputMethodService() {
         val accepted = try { c.commitText(preview.text.toString(),1) } catch (_:RuntimeException) { false }
         if (ticket != t) return
         if (!valid(t)) { discard(); return }
-        if (accepted) clearDraft()
-        render(if (accepted) "Inserted" else "Insert failed • Check field")
+        finishInsert(accepted, prefs.getBoolean("auto_return",true),
+            onFailure = { render("Insert failed • Check field") },
+            onSuccess = { clearDraft(); render("Inserted") },
+            canReturn = { valid(t) && isInputViewShown && panel.isShown },
+            switchBack = { previousKeyboard() })
     }
     override fun onFinishInputView(finishingInput:Boolean) { discard(); super.onFinishInputView(finishingInput) }
     override fun onFinishInput() { discard(); super.onFinishInput() }

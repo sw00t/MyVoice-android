@@ -34,3 +34,17 @@ class InsertCountdown {
         return 0
     }
 }
+
+// Both insertion paths arrive here only after revalidating the original field.
+// Clear before switching because Android can tear down the input view immediately.
+internal fun finishInsert(accepted:Boolean, autoReturn:Boolean,
+                          onFailure:()->Unit, onSuccess:()->Unit,
+                          canReturn:()->Boolean, switchBack:()->Boolean) {
+    if (!accepted) {
+        onFailure()
+        return
+    }
+    onSuccess()
+    // A missing previous keyboard leaves MyVoice ready. Never open the picker automatically.
+    if (autoReturn && canReturn()) switchBack()
+}

@@ -132,16 +132,18 @@ class MainActivity : Activity() {
             },1)
         }
         val prefs = getSharedPreferences("display",MODE_PRIVATE)
-        root.addView(Switch(this).apply {
-            text = "Keyboard auto-insert after pause  •  3 s"
+        fun keyboardOption(label:String, key:String) = root.addView(Switch(this).apply {
+            text = label
             textSize = 14f
             minHeight = (48 * resources.displayMetrics.density).toInt()
             setTextColor(Color.LTGRAY)
-            isChecked = prefs.getBoolean("auto_insert",true)
+            isChecked = prefs.getBoolean(key,true)
             setOnCheckedChangeListener { _,enabled ->
-                prefs.edit().putBoolean("auto_insert",enabled).apply()
+                prefs.edit().putBoolean(key,enabled).apply()
             }
         },LinearLayout.LayoutParams(-1,-2))
+        keyboardOption("Keyboard auto-insert after pause  •  3 s","auto_insert")
+        keyboardOption("Return to previous keyboard after insert","auto_return")
         listOf(duration,silence,sensitivity,paragraphs).forEachIndexed { i, spinner ->
             val key = "option_$i"
             spinner.setSelection(prefs.getInt(key,spinner.selectedItemPosition).coerceIn(0,spinner.count-1))

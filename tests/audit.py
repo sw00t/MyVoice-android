@@ -4,7 +4,7 @@ import subprocess, zipfile, re
 root=Path(__file__).resolve().parents[1]
 import os
 unsigned=os.getenv("UNSIGNED")=="1"
-apk=root/("MyVoice-0.6-beta1-unsigned.apk" if unsigned else "MyVoice-0.6-beta1.apk")
+apk=root/("MyVoice-0.6-beta2-unsigned.apk" if unsigned else "MyVoice-0.6-beta2.apk")
 if not unsigned: subprocess.run(['apksigner','verify',str(apk)],check=True)
 perms=subprocess.check_output(['aapt','dump','permissions',str(apk)],text=True)
 assert [x for x in perms.splitlines() if 'permission' in x]==["uses-permission: name='android.permission.RECORD_AUDIO'"]
@@ -35,7 +35,7 @@ assert 'setImageResource(KEYBOARD_ART)' in source and 'switchToPreviousInputMeth
 assert 'setOnLongClickListener { picker(); true }' in source and 'switcher.isEnabled = ui.canSwitch' in source
 print('PASS packaged keyboard and return arrow, switch handlers and enabled-state guard')
 badging=subprocess.check_output(['aapt','dump','badging',str(apk)],text=True)
-assert "name='app.myvoice.android.preview' versionCode='14' versionName='0.6.0-beta1'" in badging
+assert "name='app.myvoice.android.preview' versionCode='15' versionName='0.6.0-beta2'" in badging
 assert "application: label='MyVoice'" in badging and 'MyVoice Preview' not in badging
 assert "launchable-activity: name='app.myvoice.android.MainActivity'" in badging
 assert 'app.myvoice.android.VoiceKeyboard' in manifest

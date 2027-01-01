@@ -1,5 +1,7 @@
 # MyVoice
 
+**Development build** · [0.6 Beta 2 keyboard return and testing](BETA-0.6-2.md)
+
 Offline dictation for Android. Record a long note or switch to the voice keyboard to dictate into a text field.
 
 **[Download MyVoice 0.6 Beta 1](https://github.com/sw00t/MyVoice/releases/download/v0.6-beta1/MyVoice-0.6-beta1.apk)** · [Verify the APK](BETA-0.6.md#verify-the-apk) · [Release history](releases/README.md)
