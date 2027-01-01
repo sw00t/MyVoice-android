@@ -372,7 +372,7 @@ class VoiceKeyboard : InputMethodService() {
             values[prefs.getInt("option_$i",fallback).coerceIn(0,values.lastIndex)]
         paused = false
         pausing = false
-        val formatter = Paragraphs(setting(3,0,Paragraphs.choices))
+        val formatter = Paragraphs(setting(3,0,Paragraphs.choices),prefs.getBoolean("sentence_only",false))
         val run = Recording({ words,overlap,gap ->
             if (valid(t)) {
                 val part = formatter.append(preview.text.takeLast(300).toString(),words,overlap,gap)

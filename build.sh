@@ -46,10 +46,10 @@ zip -q -0 base.apk lib/arm64-v8a/*.so
 zip -qj base.apk dex/classes.dex
 zipalign -f -P 16 4 base.apk aligned.apk
 if [[ "${UNSIGNED:-0}" == 1 ]]; then
-  cp aligned.apk "$root/MyVoice-0.6-beta2-unsigned.apk"
+  cp aligned.apk "$root/MyVoice-0.6-beta3-unsigned.apk"
   exit 0
 fi
-apk="$root/MyVoice-0.6-beta2.apk"
+apk="$root/MyVoice-0.6-beta3.apk"
 apksigner sign --ks dev.p12 --ks-pass file:keypass --out "$apk" aligned.apk
 apksigner verify --verbose "$apk"
 zipalign -c -P 16 4 "$apk"

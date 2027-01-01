@@ -27,6 +27,20 @@ fun main() {
     check(formatter.append("One"," ",false,60)=="")
     check(formatter.append("One","Two",false,0)=="\n\nTwo")
     check(formatter.append("One Two","Two three",true,0)==" three")
+    val smart = Paragraphs(2,true)
+    for (text in listOf("First.", "Ready?", "Done!", "“Done!”", "(Done.)", "End。")) {
+        check(smart.append(text,"Next",false,39)==" Next")
+        check(smart.append(text,"Next",false,40)=="\n\nNext")
+    }
+    for (text in listOf("Wait,", "Still speaking", "Maybe…")) {
+        check(smart.append(text,"more",false,60)==" more")
+    }
+    check(smart.append("Done.","",false,40)=="")
+    check(smart.append("Done.","Next",false,0)=="\n\nNext")
+    check(smart.append("Next.","Again",false,0)==" Again")
+    check(Paragraphs(0,true).append("Done.","More",false,400)==" More")
+    check(Paragraphs(2).append("Still","more",false,40)=="\n\nmore")
+    println("PASS optional sentence punctuation, quotes, empty clips and original mode")
     val gaps = mutableListOf<Long>()
     val continuous = Segments(8,0,100) { _,_,_,frames -> gaps.add(frames) }
     repeat(400) { continuous.accept(loud) }

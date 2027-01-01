@@ -132,16 +132,21 @@ class MainActivity : Activity() {
             },1)
         }
         val prefs = getSharedPreferences("display",MODE_PRIVATE)
-        fun keyboardOption(label:String, key:String) = root.addView(Switch(this).apply {
+        fun optionSwitch(label:String, key:String, defaultOn:Boolean = true) = Switch(this).apply {
             text = label
             textSize = 14f
             minHeight = (48 * resources.displayMetrics.density).toInt()
             setTextColor(Color.LTGRAY)
-            isChecked = prefs.getBoolean(key,true)
+            isChecked = prefs.getBoolean(key,defaultOn)
             setOnCheckedChangeListener { _,enabled ->
                 prefs.edit().putBoolean(key,enabled).apply()
             }
-        },LinearLayout.LayoutParams(-1,-2))
+        }
+        val sentenceOnly = optionSwitch("Only break after sentence punctuation","sentence_only",false)
+        sentenceOnly.visibility = if (prefs.getInt("option_3",0) == 0) View.GONE else View.VISIBLE
+        options.addView(sentenceOnly,LinearLayout.LayoutParams(-1,-2))
+        fun keyboardOption(label:String, key:String) = root.addView(
+            optionSwitch(label,key), LinearLayout.LayoutParams(-1,-2))
         keyboardOption("Keyboard auto-insert after pause  •  3 s","auto_insert")
         keyboardOption("Return to previous keyboard after insert","auto_return")
         listOf(duration,silence,sensitivity,paragraphs).forEachIndexed { i, spinner ->
@@ -149,6 +154,7 @@ class MainActivity : Activity() {
             spinner.setSelection(prefs.getInt(key,spinner.selectedItemPosition).coerceIn(0,spinner.count-1))
             spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent:AdapterView<*>, v:View?, pos:Int, id:Long) {
+                    if (spinner === paragraphs) sentenceOnly.visibility = if (pos == 0) View.GONE else View.VISIBLE
                     prefs.edit().putInt(key,pos).apply()
                 }
                 override fun onNothingSelected(parent:AdapterView<*>) {}
@@ -362,7 +368,8 @@ class MainActivity : Activity() {
         action.text = "Stop"
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         status.text = "Listening…"
-        val formatter = Paragraphs(Paragraphs.choices[paragraphs.selectedItemPosition])
+        val formatter = Paragraphs(Paragraphs.choices[paragraphs.selectedItemPosition],
+            getSharedPreferences("display",MODE_PRIVATE).getBoolean("sentence_only",false))
         session = Recording({ words,overlap,gap ->
             val more = formatter.append(tail,words,overlap,gap)
             if (more.isNotBlank()) {

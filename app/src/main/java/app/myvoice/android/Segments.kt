@@ -77,16 +77,20 @@ fun novel(previous:String, next:String, overlap:Boolean):String {
 }
 
 // Silence is measured in captured 50 ms frames, never in inference or UI time.
-internal class Paragraphs(private val seconds:Int) {
+internal class Paragraphs(private val seconds:Int, private val sentenceOnly:Boolean = false) {
     companion object { val choices = listOf(0,2,3,5) }
     private var pending = false
+    private fun endsSentence(text:String):Boolean {
+        val last = text.lastOrNull { !it.isWhitespace() && it !in "’”»)]}\"'" }
+        return last != null && last in ".!?。！？"
+    }
     fun append(previous:String, words:String, overlap:Boolean, gap:Long):String {
         if (seconds > 0 && gap >= seconds * 20L) pending = true
         val more = novel(previous, words, overlap)
         if (more.isBlank()) return ""
         val separator = when {
             previous.isEmpty() -> ""
-            pending -> "\n\n"
+            pending && (!sentenceOnly || endsSentence(previous)) -> "\n\n"
             else -> " "
         }
         pending = false
