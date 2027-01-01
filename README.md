@@ -1,6 +1,6 @@
 # MyVoice
 
-Dictate a long note offline on Android, or use MyVoice with **FUTO Keyboard**. Keep typing in FUTO, tap its microphone to open MyVoice, then tap **Record**. When you finish, MyVoice can put the text into your app and bring FUTO back.
+Dictate offline on Android with the standalone recorder or pair MyVoice with **FUTO Keyboard**. Tap FUTO’s microphone, then **Record** in MyVoice. When you finish, MyVoice can insert the transcript into your app and bring FUTO back.
 
 **[Download MyVoice 1.0.0 for Android](https://github.com/sw00t/MyVoice/releases/download/v1.0.0/MyVoice-1.0.0.apk)** · [1.0.0 verification and audit](releases/1.0.0/README.md) · [Release history](releases/README.md)
 
@@ -8,11 +8,9 @@ Dictate a long note offline on Android, or use MyVoice with **FUTO Keyboard**. K
 
 <table>
 <tr><th width="50%">Recorder</th><th width="50%">Voice keyboard</th></tr>
-<tr><td><img src="docs/screenshots/recorder.png" width="100%" alt="Recorder with an example note and adjustable text size"></td>
-<td><img src="docs/screenshots/listening.png" width="100%" alt="Listening with a live draft and orange pause key"><br><br><img src="docs/screenshots/countdown.png" width="100%" alt="Paused draft with three seconds left to cancel insertion"><br><br><img src="docs/screenshots/size.png" width="100%" alt="Keyboard text-size slider set to 14 sp"></td></tr>
+<tr><td><img src="docs/screenshots/recorder.png" width="100%" alt="MyVoice 1.0.0 recorder with a sample garden note, three-second paragraph breaks and 16 sp text"></td>
+<td><img src="docs/screenshots/listening.png" width="100%" alt="Voice keyboard listening with an orange pause button and a partial transcript"><br><br><img src="docs/screenshots/countdown.png" width="100%" alt="Completed draft with three seconds left to tap Insert and cancel automatic insertion"><br><br><img src="docs/screenshots/size.png" width="100%" alt="Voice keyboard preview with the text size set to 14 sp"></td></tr>
 </table>
-
-*Illustrations rendered from an earlier Android build with sample text. Settings may differ.*
 
 ## Get started
 
@@ -51,7 +49,7 @@ FUTO’s built-in English-244 keeps typing and dictation in one keyboard and use
 | Model | Long-form | Open ASR | Accents | Far-field |
 |---|---:|---:|---:|---:|
 | Cohere Transcribe 2 | 7.77% | 4.39% | 11.99% | 13.26% |
-| **Cohere Transcribe 2 Nano** | **8.20%** | **5.22%** | **12.84%** | **14.92%** |
+| 🟢 **Cohere Transcribe 2 Nano** | **`8.20%`** | **`5.22%`** | **`12.84%`** | **`14.92%`** |
 | NVIDIA Nemotron 3.5 Transcribe | 8.56% | 5.51% | 13.39% | 17.43% |
 | Alibaba Qwen3-ASR 1.7B | 8.68% | 5.75% | 13.22% | 14.67% |
 | Alibaba Qwen3-ASR 0.6B | 9.69% | 6.60% | 14.37% | 15.37% |
@@ -61,7 +59,7 @@ FUTO’s built-in English-244 keeps typing and dictation in one keyboard and use
 
 In [Cohere’s evaluation](https://cohere.com/blog/transcribe-2), Nano’s long-form WER was **1.56 percentage points lower than Granite’s**, **1.93 lower than Parakeet’s** and **2.69 lower than Whisper large-v3’s**. Nano also had lower error rates than those three in the other columns. Full-size Transcribe 2 scored better throughout, and Qwen3-ASR 1.7B edged out Nano on distant speech.
 
-These scores cover the original models. They don’t establish accuracy, battery use or speed for MyVoice’s INT8 conversion on a phone.
+The highlighted row shows the original Nano model. MyVoice uses an INT8 conversion. The published scores don’t establish its accuracy, battery use or speed on a phone.
 
 ### Downloadable models on the same desktop CPU
 
