@@ -38,7 +38,7 @@ keyboard_id=$(awk '$2=="drawable" && $3=="previous_keyboard" { print $4 }' app-s
 test -n "$keyboard_id"
 printf 'internal const val KEYBOARD_ART = %s\n' "$keyboard_id" >> LinkedIcon.kt
 version=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$src/AndroidManifest.xml")
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta[0-9]+$ ]]
+[[ "$version" == "1.0.0" ]]
 printf 'internal const val BUILD_LABEL = "%s"\n' "$version" >> LinkedIcon.kt
 bash "$root/compile.sh" "$root/app/src/main/java" LinkedIcon.kt -d app.jar
 java -cp r8.jar com.android.tools.r8.D8 --min-api 30 --lib android-35/android.jar --output dex app.jar classes.jar kotlin-stdlib.jar ann.jar
@@ -46,10 +46,10 @@ zip -q -0 base.apk lib/arm64-v8a/*.so
 zip -qj base.apk dex/classes.dex
 zipalign -f -P 16 4 base.apk aligned.apk
 if [[ "${UNSIGNED:-0}" == 1 ]]; then
-  cp aligned.apk "$root/MyVoice-0.6-beta4-unsigned.apk"
+  cp aligned.apk "$root/MyVoice-1.0.0-unsigned.apk"
   exit 0
 fi
-apk="$root/MyVoice-0.6-beta4.apk"
+apk="$root/MyVoice-1.0.0.apk"
 apksigner sign --ks dev.p12 --ks-pass file:keypass --out "$apk" aligned.apk
 apksigner verify --verbose "$apk"
 zipalign -c -P 16 4 "$apk"

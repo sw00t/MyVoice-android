@@ -1,10 +1,8 @@
 # MyVoice
 
-**Testing** · [0.6 Beta 4 paragraph handling](BETA-0.6-4.md)
-
 Dictate a long note offline on Android, or use MyVoice with **FUTO Keyboard**. Keep typing in FUTO, tap its microphone to open MyVoice, then tap **Record**. When you finish, MyVoice can put the text into your app and bring FUTO back.
 
-**[Download a signed APK](https://github.com/sw00t/MyVoice/releases)** · [0.6 Beta 2 verification](BETA-0.6-2.md#verify-the-apk) · [Release history](releases/README.md)
+**[Download a signed APK](https://github.com/sw00t/MyVoice/releases)** · [1.0.0 verification and audit](releases/1.0.0/README.md) · [Release history](releases/README.md)
 
 **Core components** · [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) · [INT8 ONNX model](https://huggingface.co/gn64/cohere-transcribe-2-nano-onnx-int8) · ONNX Runtime 1.22.0 · Kotlin 2.1.20 · Android AudioRecord and InputMethodService
 
@@ -14,7 +12,7 @@ Dictate a long note offline on Android, or use MyVoice with **FUTO Keyboard**. K
 <td><img src="docs/screenshots/listening.png" width="100%" alt="Listening with a live draft and orange pause key"><br><br><img src="docs/screenshots/countdown.png" width="100%" alt="Paused draft with three seconds left to cancel insertion"><br><br><img src="docs/screenshots/size.png" width="100%" alt="Keyboard text-size slider set to 14 sp"></td></tr>
 </table>
 
-*Android views rendered in Robolectric with sample text.*
+*Illustrations rendered from an earlier Android build with sample text. Settings may differ.*
 
 ## Get started
 
@@ -30,7 +28,7 @@ FUTO handles typing and editing. MyVoice opens as a separate Android voice keybo
 
 ### Automatic transcribed text insertion and return
 
-In **0.6 Beta 2**, tap the orange pause button when you finish speaking. Once the remaining speech is transcribed, **Insert** counts down for three seconds. MyVoice then puts your text in the active field and asks Android to return to your previous keyboard. A pause in speech alone won’t send text.
+Tap the orange pause button when you finish speaking. Once the remaining speech is transcribed, **Insert** counts down for three seconds. MyVoice then puts your text in the active field and asks Android to return to your previous keyboard. A pause in speech alone won’t send text.
 
 - **Review first.** Tap **Insert** during the countdown to cancel it. Tap **Insert** again when ready, or tap **Record** to continue.
 - **Choose what happens next.** Open MyVoice to turn off the countdown or the automatic keyboard return independently. Both are on by default. Tap the keyboard icon to switch back yourself, or hold it to choose a keyboard.
@@ -39,6 +37,8 @@ In **0.6 Beta 2**, tap the orange pause button when you finish speaking. Once th
 ### Longer notes
 
 Leave **Auto-stop** off to think between sentences. **Clip limit** sets how much audio the model processes at a time, so you can speak longer than the selected interval. **New paragraph after silence** starts a paragraph after 2, 3 or 5 seconds of quiet in either view. The default is Off. Tap **Aa** on the voice keyboard to adjust the text size from 6 to 16 sp.
+
+For fewer breaks during a thought, choose a silence interval and turn on **Only break after sentence punctuation**. Ellipses keep the text together. The model sometimes adds a period mid-sentence, which can still start a paragraph. Choose **Off** under **New paragraph after silence** to prevent automatic breaks.
 
 ## Choosing a voice input option
 
@@ -88,9 +88,9 @@ On 73 short LibriSpeech recordings, Nano INT8 made 40 fewer word errors overall.
 
 ### Package and build verification
 
-[Verify Beta 2](BETA-0.6-2.md#verify-the-apk) · [Build and run the checks](BETA-0.6.md#build-from-source) · [Dependency checksums](dependencies.sha256)
+[Verify 1.0.0](releases/1.0.0/README.md#verify-the-apk) · [Build and run the checks](releases/1.0.0/README.md#build-from-source) · [Dependency checksums](dependencies.sha256)
 
-The APK audit checks microphone permission, registered components, native library names and selected source patterns. Signed builds also check the certificate. Host tests cover field changes, password flags, countdown cancellation, text sizing, paragraph breaks and an hour of simulated segmentation. These checks do not inspect every native code path.
+The APK audit checks microphone permission, registered components, native library hashes, backup settings, screen protections and selected source and compiled-code patterns. Signed builds also check the certificate. Host tests cover field changes, password flags, countdown cancellation, text sizing, paragraph breaks and an hour of simulated segmentation. These checks do not inspect every native code path.
 
 <details>
 <summary>Accuracy method and reproduction</summary>
