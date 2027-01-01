@@ -2,11 +2,11 @@
 
 | Version | Build date | Time (PST) | Status |
 |---|---|---|---|
-| 1.0.0 | 2026-12-31 | 21:11:46 | [Build and verification](1.0.0/README.md) · [Releases](https://github.com/sw00t/MyVoice/releases) |
+| 1.0.0 | 2026-12-31 | 21:11:46 | [Download signed APK](https://github.com/sw00t/MyVoice/releases/download/v1.0.0/MyVoice-1.0.0.apk) · [Verify](1.0.0/README.md#verify-the-apk) · [Release notes](https://github.com/sw00t/MyVoice/releases/tag/v1.0.0) |
 | 0.6 Beta 2 | 2026-12-31 | 20:29:37 | [Download signed APK](https://github.com/sw00t/MyVoice/releases/download/v0.6-beta2/MyVoice-0.6-beta2.apk) · [Verify](../BETA-0.6-2.md#verify-the-apk) |
 | 0.6 Beta 1 | 2026-12-31 | 14:44:07 | [Download signed APK](https://github.com/sw00t/MyVoice/releases/download/v0.6-beta1/MyVoice-0.6-beta1.apk) · [Verify](../BETA-0.6.md#verify-the-apk) |
 
-The 1.0.0 and 0.6 Beta 2 rows show the unsigned build time in PST. GitHub lists publication times separately.
+The 1.0.0 and 0.6 Beta 2 rows show the unsigned build time in PST. GitHub published 1.0.0 on December 31, 2026 at 21:18:39 PST.
 
 Previous development notes are preserved in the [0.5 Alpha 3](https://github.com/sw00t/MyVoice/blob/6dfdedd6aa90cc8171624dc2e77c7389698e14a4/ALPHA-0.5.md) and [0.4 Alpha 2](https://github.com/sw00t/MyVoice/blob/92a7bdf859f3e416f65755c5ae405ce913ab1900/ALPHA-0.4.md) snapshots.
 
