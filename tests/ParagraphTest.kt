@@ -27,6 +27,16 @@ fun main() {
     check(formatter.append("One"," ",false,60)=="")
     check(formatter.append("One","Two",false,0)=="\n\nTwo")
     check(formatter.append("One Two","Two three",true,0)==" three")
+    for (text in listOf("Maybe...", "Maybe…", "Maybe. . .", "Maybe..", "Maybe….",
+                        "“Maybe...”", "(Maybe…)", "Maybe....  ", "Maybe.\u00a0.\u00a0.")) {
+        val guarded = Paragraphs(3,true)
+        check(guarded.append(text,"more",false,80)==" more") { "Split after $text" }
+        check(guarded.append(text,"",false,60)=="")
+        check(guarded.append(text,"more",false,0)==" more")
+        check(guarded.append("Now finished.","Next",false,60)=="\n\nNext")
+        check(Paragraphs(3,false).append(text,"more",false,80)=="\n\nmore")
+    }
+    println("PASS dotted and Unicode pauses, quotes, blank clips and subsequent sentences")
     val smart = Paragraphs(2,true)
     for (text in listOf("First.", "Ready?", "Done!", "“Done!”", "(Done.)", "End。")) {
         check(smart.append(text,"Next",false,39)==" Next")

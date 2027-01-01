@@ -1,6 +1,6 @@
 # MyVoice
 
-**Testing** · [0.6 Beta 3 optional paragraph formatting and audit](BETA-0.6-3.md)
+**Testing** · [0.6 Beta 4 paragraph handling](BETA-0.6-4.md)
 
 Dictate a long note offline on Android, or use MyVoice with **FUTO Keyboard**. Keep typing in FUTO, tap its microphone to open MyVoice, then tap **Record**. When you finish, MyVoice can put the text into your app and bring FUTO back.
 

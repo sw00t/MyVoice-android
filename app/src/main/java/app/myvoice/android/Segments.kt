@@ -81,8 +81,13 @@ internal class Paragraphs(private val seconds:Int, private val sentenceOnly:Bool
     companion object { val choices = listOf(0,2,3,5) }
     private var pending = false
     private fun endsSentence(text:String):Boolean {
-        val last = text.lastOrNull { !it.isWhitespace() && it !in "’”»)]}\"'" }
-        return last != null && last in ".!?。！？"
+        val end = text.indexOfLast { !it.isWhitespace() && it !in "’”»)]}\"'" }
+        if (end < 0) return false
+        if (text[end] != '.') return text[end] in "!?。！？"
+        // A dotted pause ("...", ". . ." or "….") is a continuation.
+        var before = end - 1
+        while (before >= 0 && text[before].isWhitespace()) before--
+        return before >= 0 && text[before] !in ".…"
     }
     fun append(previous:String, words:String, overlap:Boolean, gap:Long):String {
         if (seconds > 0 && gap >= seconds * 20L) pending = true
