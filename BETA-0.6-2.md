@@ -1,21 +1,26 @@
 # MyVoice 0.6 Beta 2
 
-After manual or timed insertion, MyVoice asks Android to return to the previous keyboard if the editor accepted the text and the original input view is still active. With FUTO Keyboard, enable MyVoice in Android and use FUTO’s external voice input setting. Keep Record explicit. No additional speech service is required.
+[Android releases](https://github.com/sw00t/MyVoice/releases) · [Setup and FUTO Keyboard](README.md#use-with-futo-keyboard)
 
-**Return to previous keyboard after insert** is enabled by default in the standalone app. It works independently of **Keyboard auto-insert after pause**. Tapping Insert during the countdown cancels it. Tap Insert again to send manually. Rejected insertions retain the draft while the original field stays active. Changing fields still discards drafts. If Android cannot switch back, the keyboard stays open.
+## Automatic transcribed text insertion and return
 
-## Install over Beta 1
+Tap **Record** to start. Tap the orange pause button to finish. After transcription finishes, the three-second countdown gives you time to cancel by tapping **Insert**. Tap **Insert** again to place the reviewed text in the field.
 
-Extract MyVoice-Beta2.zip. From the extracted directory, run the same local signing command used for Beta 1 with Java 21 and your verified recovery kit.
+After either timed or manual insertion, MyVoice asks Android to bring back your previous keyboard if the field accepted the text and the original input view is still active. If Android cannot switch, MyVoice stays open. If the field rejects the text, your draft stays available while that field remains active.
+
+In the MyVoice app, **Keyboard auto-insert after pause** and **Return to previous keyboard after insert** are independent. Both start enabled.
+
+## Verify the APK
+
+Download the signed APK from Releases. From the download directory on macOS, run the following commands with Android SDK Build Tools available.
 
 ```sh
-bash sign.sh "$HOME/MyVoice-Recovery/recovery.pem" "$HOME/Downloads/MyVoice-Recovery-Kit"
+shasum -a 256 MyVoice-0.6-beta2.apk
+apksigner verify --print-certs MyVoice-0.6-beta2.apk
 ```
 
-Use your actual private key path first and extracted kit directory second. Transfer MyVoice-0.6-beta2.apk to Android and choose Update. Keep Beta 1 installed. The package remains app.myvoice.android.preview with version code 15.
+- APK SHA-256 `3b0a748d9363c20827b1107bc6eb1efbb177cb949cce106fe8051df4242e6b96`
+- Signing certificate SHA-256 `863baa869f9afd606762c44f02847ad56ea58af750bdb71407c886406f1a80b8`
+- Android package `app.myvoice.android.preview` · version code 15
 
-## Test with a sample draft
-
-1. Open MyVoice from FUTO’s microphone, tap Record, speak and pause. Confirm one insertion and return to FUTO.
-2. Repeat and tap Insert during the countdown. Check that the draft remains. Tap Insert again to send and return.
-3. Disable automatic return and confirm insertion leaves MyVoice open. Re-enable it to restore the default.
+The signed package passed the repository audit. All unsigned build entries matched the signed package byte for byte. Five device checks passed with FUTO Keyboard. [Build and test instructions](BETA-0.6.md#build-from-source)
